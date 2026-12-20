@@ -1,0 +1,63 @@
+-- Generated from template
+
+local CHECKPOINTS = { 600, 1200, 1500 }
+local LENGTH = #CHECKPOINTS -- Длина CHECKPOINTS
+local PLAYER_ID = 0
+
+if CAddonTemplateGameMode == nil then -- nil значит если такого класса ещё нет
+	CAddonTemplateGameMode = class({}) --Создаём класс
+end -- В Луа вместо двоиточия пишут then, а закрывают блок end
+
+function Precache( context ) -- Загрузка моделей и звуков
+	--[[
+		Precache things we know we'll use.  Possible file types include (but not limited to):
+			PrecacheResource( "model", "*.vmdl", context )
+			PrecacheResource( "soundfile", "*.vsndevts", context )
+			PrecacheResource( "particle", "*.vpcf", context )
+			PrecacheResource( "particle_folder", "particles/folder", context )
+	]]
+end
+
+-- Create the game mode when we activate : Начало
+function Activate()
+	GameRules.AddonTemplate = CAddonTemplateGameMode() -- Создаём объект нашего класса и запоминаем его
+	GameRules.AddonTemplate:InitGameMode() -- Вызываем у него метод InitGameMode
+end
+
+function CAddonTemplateGameMode:InitGameMode() -- Подготовка перед началом
+	print( "Farm trainer zapushchen!" ) -- print пишет текст в консоль разработчика
+	local gameMode = GameRules:GetGameModeEntity() -- Присваиваем переменной
+	gameMode:SetThink( "OnThink", self, "GlobalThink", 2 ) -- "Будильник" через 2 секунды вызови метод OnThink. gameMode: к кому прикрепить будильник
+	gameMode:SetThink( "TimeOver", self, "ThinkTime", 2 )
+	gameMode:SetFreeCourierModeEnabled( true ) -- Включили курьера
+end
+
+-- Evaluate the state of the game
+function CAddonTemplateGameMode:OnThink() -- Проверка каждую секунду
+	if GameRules:State_Get() == DOTA_GAMERULES_STATE_GAME_IN_PROGRESS then
+		-- игра идёт: здесь будет код
+		print( "Template addon script is running." )
+	elseif GameRules:State_Get() >= DOTA_GAMERULES_STATE_POST_GAME then
+		return nil -- игра закончилась
+	end
+	return 1 -- Будильник снова срабатывает через 1 секунду
+end
+
+local i = 1 -- Итератор для CHECKPOINTS
+
+function CAddonTemplateGameMode:TimeOver()
+	if GameRules:State_Get() == DOTA_GAMERULES_STATE_GAME_IN_PROGRESS then
+		local time = GameRules:GetDOTATime( false, false ) -- Два false значат «не учитывать преигру и отрицательное время».
+		if time >= CHECKPOINTS[i] then -- Проверка времени
+			print(" Time is out " .. (CHECKPOINTS[i] / 60)) -- Вывод минуты
+			print(" Net Worth: " .. PlayerResource:GetNetWorth(PLAYER_ID)) -- Вывод нетворса
+			i = i + 1 --Следующий чекпоинт
+		end
+		if i > LENGTH then -- Проверка конец ли
+			return nil -- Завершение если точки закончились
+		end
+	elseif GameRules:State_Get() >= DOTA_GAMERULES_STATE_POST_GAME then
+		return nil -- игра закончилась
+	end
+	return 1 -- Будильник снова срабатывает через 1 секунду
+end

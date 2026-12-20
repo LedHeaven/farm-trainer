@@ -1,0 +1,12 @@
+.ResultsPanel {
+	horizontal-align: center;
+	vertical-align: top;
+	margin-top: 80px;
+	padding: 10px 20px;
+	background-color: #000000aa;
+}
+
+.ResultsText {
+	font-size: 28px;
+	color: white;
+}

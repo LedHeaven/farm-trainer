@@ -1,0 +1,8 @@
+<root>
+	<styles>
+		<include src="file://{resources}/styles/custom_game/farm_results.css" />
+	</styles>
+	<Panel class="ResultsPanel">
+		<Label class="ResultsText" text="Farm trainer: privet!" />
+	</Panel>
+</root>
