@@ -6,6 +6,6 @@
 		<include src="file://{resources}/scripts/custom_game/farm_results.js"/> <!-- Подключаем JS файл который переносит минуту и нетворс -->
 	</scripts>
 	<Panel class="ResultsPanel"> <!-- Сам факт надписи -->
-		<Label class="ResultsText" text="Farm trainer: privet!" />
+		<Label id="ResultsLabel" class="ResultsText" text="Farm trainer: privet!" />
 	</Panel>
 </root>
