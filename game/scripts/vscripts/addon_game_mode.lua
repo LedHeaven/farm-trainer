@@ -51,6 +51,9 @@ function CAddonTemplateGameMode:TimeOver()
 		if time >= CHECKPOINTS[i] then -- Проверка времени
 			print(" Time is out " .. (CHECKPOINTS[i] / 60)) -- Вывод минуты
 			print(" Net Worth: " .. PlayerResource:GetNetWorth(PLAYER_ID)) -- Вывод нетворса
+			CustomGameEventManager:Send_ServerToAllClients( "farm_checkpoint", { minute = (CHECKPOINTS[i] / 60), networth = PlayerResource:GetNetWorth(PLAYER_ID)})
+			-- CustomGameEventManager — «почтовая служба» Доты. Send_ServerToAllClients — «отправить с сервера всем игрокам» первый аргумент — название записки
+			-- Второй — таблица с данными. В Lua таблицу с именованными полями пишут так: { имя = значение, имя = значение }. Это как словарь в Python
 			i = i + 1 --Следующий чекпоинт
 		end
 		if i > LENGTH then -- Проверка конец ли
