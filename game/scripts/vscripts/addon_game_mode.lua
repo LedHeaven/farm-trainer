@@ -29,6 +29,7 @@ function CAddonTemplateGameMode:InitGameMode() -- Подготовка пере�
 	local gameMode = GameRules:GetGameModeEntity() -- Присваиваем переменной
 	gameMode:SetThink( "OnThink", self, "GlobalThink", 2 ) -- "Будильник" через 2 секунды вызови метод OnThink. gameMode: к кому прикрепить будильник
 	gameMode:SetThink( "TimeOver", self, "ThinkTime", 2 )
+	gameMode:SetThink( "NetWorthATM", self, "ThinkAlways", 2)
 	gameMode:SetFreeCourierModeEnabled( true ) -- Включили курьера
 end
 
@@ -62,5 +63,18 @@ function CAddonTemplateGameMode:TimeOver()
 	elseif GameRules:State_Get() >= DOTA_GAMERULES_STATE_POST_GAME then
 		return nil -- игра закончилась
 	end
-	return 1 -- Будильник снова срабатывает через 1 секунду
+	return 0.2 -- Будильник снова срабатывает через 0.2 секунды (Меньше задержка)
+end
+
+function CAddonTemplateGameMode:NetWorthATM() -- Нетворс в прямом эфире. Networth at the moment 
+	if GameRules:State_Get() == DOTA_GAMERULES_STATE_GAME_IN_PROGRESS then
+		print(" Net Worth: " .. PlayerResource:GetNetWorth(PLAYER_ID)) -- Вывод нетворса
+		local networth = PlayerResource:GetNetWorth(PLAYER_ID)
+		CustomGameEventManager:Send_ServerToAllClients( "networth", {networth = PlayerResource:GetNetWorth(PLAYER_ID)})
+		-- CustomGameEventManager — «почтовая служба» Доты. Send_ServerToAllClients — «отправить с сервера всем игрокам» первый аргумент — название записки
+		-- Второй — таблица с данными. В Lua таблицу с именованными полями пишут так: { имя = значение, имя = значение }. Это как словарь в Python
+	elseif GameRules:State_Get() >= DOTA_GAMERULES_STATE_POST_GAME then
+		return nil -- игра закончилась
+	end
+	return 0.2 -- Будильник снова срабатывает через 0.2 секунды (Меньше задержка)
 end

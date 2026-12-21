@@ -5,7 +5,12 @@
 	<scripts> <!-- Скрипты -->
 		<include src="file://{resources}/scripts/custom_game/farm_results.js"/> <!-- Подключаем JS файл который переносит минуту и нетворс -->
 	</scripts>
-	<Panel class="ResultsPanel"> <!-- Сам факт надписи -->
-		<Label id="ResultsLabel" class="ResultsText" text="Farm trainer: privet!" />
+	<Panel class="ResultsRoot"> <!-- Главная панель для всего -->
+		<Panel id="CheckPointPanel" class="ResultsPanel"> <!-- Панель под контрольные нетворсы -->
+			<Label id="ResultsLabel" class="ResultsText" text="Farm trainer: privet!" /> <!-- Надпись для вывода нетворса на контрольных минутах -->
+		</Panel>
+		<Panel id="NetWorthPanel" class="NetWorthATM"> <!-- Панель под нетворс в реальном времени -->
+			<Label id="NetworthLabel" class="NetworthText" text="Networth: " />
+		</Panel>
 	</Panel>
 </root>

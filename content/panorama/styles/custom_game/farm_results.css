@@ -1,12 +1,30 @@
-.ResultsPanel {
-	horizontal-align: center;
-	vertical-align: top;
-	margin-top: 80px;
-	padding: 10px 20px;
-	background-color: #000000aa;
+.ResultsRoot { /*Размеры всех элементов главной панели относительно экрана*/
+	width: 100%;
+	height: 100%;
 }
 
-.ResultsText {
-	font-size: 28px;
-	color: white;
+.ResultsPanel { /*Фон под текст*/
+	horizontal-align: center; /*Горизонтальное положение*/
+	vertical-align: top; /*Вертикальное положение*/
+	margin-top: 80px; /*Отступ сверху*/
+	padding: 10px 20px; /* Отступ внутри, от края фона до текста*/
+	background-color: #000000aa; /*Цвет фона*/
+}
+
+.ResultsText { /*Текст*/
+	font-size: 28px; /*Размер Шрифта*/
+	color: white; /*Цвет шрифта*/
+}
+
+.NetWorthATM { /*Фон под текст*/
+	horizontal-align: left; /*Горизонтальное положение*/
+	vertical-align: top; /*Вертикальное положение*/
+	margin-top: 104px; /*Отступ сверху*/
+	padding: 10px 10px; /* Отступ внутри, от края фона до текста*/
+	background-color: #000000aa; /*Цвет фона*/
+}
+
+.NetWorthATM { /*Текст*/
+	font-size: 15px; /*Размер Шрифта*/
+	color: white; /*Цвет шрифта*/
 }
