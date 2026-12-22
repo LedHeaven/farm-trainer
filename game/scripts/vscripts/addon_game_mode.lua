@@ -30,14 +30,34 @@ function CAddonTemplateGameMode:InitGameMode() -- Подготовка пере�
 	gameMode:SetThink( "OnThink", self, "GlobalThink", 2 ) -- "Будильник" через 2 секунды вызови метод OnThink. gameMode: к кому прикрепить будильник
 	gameMode:SetThink( "TimeOver", self, "ThinkTime", 2 )
 	gameMode:SetThink( "NetWorthATM", self, "ThinkAlways", 2)
+	ListenToGameEvent( "entity_killed", Dynamic_Wrap( CAddonTemplateGameMode, "OnEntityKilled" ), self ) -- ListenToGameEvent значит когда что-то происходит 
+	-- entity_killed это событие "энтити умер" от самой доты. Dynamic_Wrap( CAddonTemplateGameMode, "OnEntityKilled" ) какую функцию вызвать. self у какого объекта вызвать
+	-- Dynamic_Wrap: ищет функцию по имени при каждом вызове, чтобы не запоминать старую версию, поэтому script_reload подхватывает новую версию
 	gameMode:SetFreeCourierModeEnabled( true ) -- Включили курьера
+end
+
+function CAddonTemplateGameMode:OnEntityKilled( event ) -- Функция, которая вызывается когда кто-то умирает. event это таблица с подробностями
+	
+	local killed = EntIndexToHScript( event.entindex_killed ) -- В event всё в индексах, поэтому нам нужно достать из индекса нормальные данные
+
+	local myTeam = PlayerResource:GetTeam(PLAYER_ID) -- Команда игрока
+	-- Выписываем только смерти вражеских лейновых крипов
+	if ((killed:GetClassname() == "npc_dota_creep_lane" or killed:GetClassname() == "npc_dota_creep_siege") and killed:GetTeamNumber() ~= myTeam) then
+		local attacker = EntIndexToHScript( event.entindex_attacker )
+		print( attacker:GetUnitName() )
+		if (attacker:GetPlayerOwnerID() == 0) then
+			print( "Farmed!" )
+		else
+			print( "Not Farmed!" )
+		end
+	end
 end
 
 -- Evaluate the state of the game
 function CAddonTemplateGameMode:OnThink() -- Проверка каждую секунду
 	if GameRules:State_Get() == DOTA_GAMERULES_STATE_GAME_IN_PROGRESS then
 		-- игра идёт: здесь будет код
-		print( "Template addon script is running." )
+		-- print( "Template addon script is running." )
 	elseif GameRules:State_Get() >= DOTA_GAMERULES_STATE_POST_GAME then
 		return nil -- игра закончилась
 	end
@@ -68,7 +88,7 @@ end
 
 function CAddonTemplateGameMode:NetWorthATM() -- Нетворс в прямом эфире. Networth at the moment 
 	if GameRules:State_Get() == DOTA_GAMERULES_STATE_GAME_IN_PROGRESS then
-		print(" Net Worth: " .. PlayerResource:GetNetWorth(PLAYER_ID)) -- Вывод нетворса
+		-- print(" Net Worth: " .. PlayerResource:GetNetWorth(PLAYER_ID)) -- Вывод нетворса в консоль
 		local networth = PlayerResource:GetNetWorth(PLAYER_ID)
 		CustomGameEventManager:Send_ServerToAllClients( "networth", {networth = PlayerResource:GetNetWorth(PLAYER_ID)})
 		-- CustomGameEventManager — «почтовая служба» Доты. Send_ServerToAllClients — «отправить с сервера всем игрокам» первый аргумент — название записки

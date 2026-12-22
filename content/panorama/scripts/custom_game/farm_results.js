@@ -22,7 +22,7 @@ function NetWorthATM( networth ){
 
     networthLabel.text = "Net Worth: " + networth.networth;
 
-    $.Msg( "Networth received! networth: ", networth.networth );
+    //$.Msg( "Networth received! networth: ", networth.networth );
 }
 
 GameEvents.Subscribe( "farm_checkpoint", OnCheckpoint ); //Когда придёт farm_checkpoint вызови OnCheckpoint
