@@ -1,5 +1,9 @@
 -- Generated from template
 
+local TOWER_RADIUS = 1200 -- Радиус пропущеных крипов от тавера 
+local T_R_PLAYER_LANE = 3000 -- Tower Radius for Player Lane увеличенная дальность от тавера, для линии на которой стоит игрок
+local PLAYER_RADIUS = 4200 -- Расстояние игрока до крипа на линии, ведь крипов на своей линии добивать нужнее, чем идти на другую
+local NEAR_RADIUS = 1000 -- Расстояние при котором игрок обязан добить крипа возле него
 local CHECKPOINTS = { 600, 1200, 1500 }
 local LENGTH = #CHECKPOINTS -- Длина CHECKPOINTS
 local PLAYER_ID = 0
@@ -30,56 +34,112 @@ function CAddonTemplateGameMode:InitGameMode() -- Подготовка пере�
 	gameMode:SetThink( "OnThink", self, "GlobalThink", 2 ) -- "Будильник" через 2 секунды вызови метод OnThink. gameMode: к кому прикрепить будильник
 	gameMode:SetThink( "TimeOver", self, "ThinkTime", 2 ) -- Чекпоинты с нетворсами
 	gameMode:SetThink( "NetWorthATM", self, "ThinkAlways", 2) -- Нетворс на протяжении игры
-	gameMode:SetThink( "EndWave", self, "ThinkWave", 2 ) -- Лейновые крипы
 	ListenToGameEvent( "entity_killed", Dynamic_Wrap( CAddonTemplateGameMode, "OnEntityKilled" ), self ) -- ListenToGameEvent значит когда что-то происходит 
 	-- entity_killed это событие "энтити умер" от самой доты. Dynamic_Wrap( CAddonTemplateGameMode, "OnEntityKilled" ) какую функцию вызвать. self у какого объекта вызвать
 	-- Dynamic_Wrap: ищет функцию по имени при каждом вызове, чтобы не запоминать старую версию, поэтому script_reload подхватывает новую версию
 	ListenToGameEvent( "npc_spawned", Dynamic_Wrap( CAddonTemplateGameMode, "OnNpcSpawned" ), self ) -- Когда появляется сущность
 
-	self.waveFact = 0 -- Добитые лейновые крипы за один вейв
-	self.totalWaveFact = 0 -- Добитые лейновые крипы за игру
-	self.nextWave = 30 -- Когда начинается новый вейв
+	self.creepWave = {} -- Бирка для крипа (Номер волны)
+	self.waves = {} -- Карточка волны, в ней будет хранится сколько в волне крипов и сколько мёртвых
 
-	self.dressingRoom = 0 -- Гримёрка. Крипы спавнятся не сразу, а постепенно за картой и только потом появляются вместе. Это переменная сколько крипов в гримёрке
-	self.stage = 0 -- Сцена. Количество крипов, которые уже реально показались и идут
-
+	self.totalLHlanes = 0 -- total Last Hit lanes Все крипы добитые с линии
+	self.totalPlanLanes = 0 -- Сколько крипов мы должны были добить
+	self.totalMissedLanes = 0 -- Сколько пропустили из тех, которых должны были добить
+	
 	gameMode:SetFreeCourierModeEnabled( true ) -- Включили курьера
+end
+
+function ClosestTower ( entity ) -- Функция для поиска ближайшей башни
+	local towers = Entities:FindAllByClassname("npc_dota_tower") -- Массив с башнями
+	local shortestDistance = math.huge -- Самая короткая дистанция
+	local myTeam = PlayerResource:GetTeam(PLAYER_ID) -- Команда игрока
+	for i, tower in pairs( towers ) do -- Цикл для каждой башни
+		if tower:GetTeamNumber() == myTeam and tower:IsAlive() then -- Только для своих живых башен
+			local distance = ( entity:GetAbsOrigin() - tower:GetAbsOrigin() ):Length2D() -- GetAbsOrigin даёт позицию энтити. Length2D не учитывет высоту
+			if distance < shortestDistance then -- Если нашли ближе
+				shortestDistance = distance
+			end
+		end
+	end
+	return shortestDistance -- Возвращаем ближайший
+end
+
+function PlayerDistance ( entity ) -- Расстояние от игрока до крипа
+	local player = PlayerResource:GetSelectedHeroEntity(PLAYER_ID)
+	local distance = ( entity:GetAbsOrigin() - player:GetAbsOrigin() ):Length2D()
+	return distance
 end
 
 function CAddonTemplateGameMode:OnEntityKilled( event ) -- Функция, которая вызывается когда кто-то умирает. event это таблица с подробностями
 	
+	local number = self.creepWave[event.entindex_killed] -- Номер волны крипа (Из какой волны умерший крип)
 	local killed = EntIndexToHScript( event.entindex_killed ) -- В event всё в индексах, поэтому нам нужно достать из индекса нормальные данные
 
 	local myTeam = PlayerResource:GetTeam(PLAYER_ID) -- Команда игрока
 	-- Выписываем только смерти вражеских лейновых крипов
 	if ((killed:GetClassname() == "npc_dota_creep_lane" or killed:GetClassname() == "npc_dota_creep_siege") and killed:GetTeamNumber() ~= myTeam) then
 		local attacker = EntIndexToHScript( event.entindex_attacker ) -- Получаем того, кто добил
+		local time = GameRules:GetDOTATime( false, false )
 		-- print( attacker:GetUnitName() )
+		print( "Distance: " .. ClosestTower( killed ) )
+		print( "Wave: " .. number ) 
+
+		self.waves[number].dead = self.waves[number].dead + 1 -- Увеличиваем количество умерших на 1
+		print(self.waves[number].dead .. "/" .. self.waves[number].size)
+
+		print("Player Distance: " .. PlayerDistance( killed ))
+
+		towerDistance = ClosestTower( killed )
+		playerDistance = PlayerDistance( killed )
+
+		if time <= 600 then
+			self.waves[number].available = self.waves[number].available + 1/3 -- Если время меньше 10 минуты, то считаем только одну линию
+		elseif towerDistance <= TOWER_RADIUS or (playerDistance <= PLAYER_RADIUS and towerDistance <= T_R_PLAYER_LANE) or playerDistance <= NEAR_RADIUS then -- Если крипы близко к таверу или игрок близко к относительно близким крипам или если игрок сам прям возле крипов
+			self.waves[number].available = self.waves[number].available + 1 -- Возможный крип + 1
+		end
 		if (attacker:GetPlayerOwnerID() == PLAYER_ID) then -- Проверяем был ли это игрок или принадлежащие ему существа
 			print( "Farmed!" )
-			self.waveFact = self.waveFact + 1 -- Счётчик + 1
+			self.waves[number].farmed = self.waves[number].farmed + 1
 		else
 			print( "Not Farmed!" )
+		end
+		local plan = math.min( (self.waves[number].size / 3), self.waves[number].available ) -- plan это сколько крипов мы должны были добить
+		plan = math.floor( plan + 0.5 ) -- Округление, на всякий случай, так как до десятой минуты прибавляем 1/3
+		local missed = math.max(0, plan - self.waves[number].farmed) -- Сколько крипов мы не зафармили, хотя могли
+
+		self.totalPlanLanes = self.totalPlanLanes
+
+		if (self.waves[number].dead == self.waves[number].size) then -- Вывод если все крипы с одной волны умерли, т.е. волна закончилась полностью
+			print("Wave " .. number .. " finished! Available: " .. self.waves[number].available .. " Farmed: " .. self.waves[number].farmed .. " Missed: " .. missed )
+			self.totalLHlanes = self.totalLHlanes + self.waves[number].farmed
+			self.totalPlanLanes = self.totalPlanLanes + plan
+			self.totalMissedLanes = self.totalMissedLanes + missed
 		end
 	end
 end
 
 function CAddonTemplateGameMode:OnNpcSpawned( event ) -- Функция, которая вызывается когда кто-то спавнятся
+	local time = GameRules:GetDOTATime( false, false )
+	local number -- Номер волны
 
 	local spawned = EntIndexToHScript( event.entindex ) -- Достаём данные крипа
-
+	
 	local myTeam = PlayerResource:GetTeam(PLAYER_ID) -- Команда игрока
 	if ((spawned:GetClassname() == "npc_dota_creep_lane" or spawned:GetClassname() == "npc_dota_creep_siege") and spawned:GetTeamNumber() ~= myTeam) then
 		--print( GameRules:GetDOTATime( false, false ) )
 		--print( spawned:GetUnitName() )
-		if (GameRules:GetDOTATime( false, false ) < 1) then -- Первые крипы спавнятся без гримёрки
-			self.stage = self.stage + 1
-			if (self.stage == 12) then
-				print("Spawned creeps on lane: " .. (self.stage / 3))
-			end
+
+		if (time < 1) then -- Первые крипы спавнятся без гримёрки
+			number = 1
 		else
-			self.dressingRoom = self.dressingRoom + 1
+			number = math.floor(time / 30) + 2 -- Считаем какая волна. +2 потому, что волну считаем с 1, это +1 и крипы у нас спавняться заранее к следующей волне это ещё +1
 		end
+		self.creepWave[event.entindex] = number 
+		if(self.waves[number] == nil) then -- Если карточки для волны с таким номером ещё нет, то создаём
+			self.waves[number] = {size = 0, dead = 0, farmed = 0, available = 0} -- size это количество крипов в волне, dead сколько из них умрёт, farmed сколько добьём
+			-- available сколько доступно, чтобы добить
+		end
+		self.waves[number].size = self.waves[number].size + 1 -- Увеличиваем количество на 1
 	end
 end
 
@@ -127,24 +187,5 @@ function CAddonTemplateGameMode:NetWorthATM() -- Нетворс в прямом 
 		return nil -- игра закончилась
 	end
 	return 0.2 -- Будильник снова срабатывает через 0.2 секунды (Меньше задержка)
-end
-
-function CAddonTemplateGameMode:EndWave() -- Один вейв крипов
-	if GameRules:State_Get() == DOTA_GAMERULES_STATE_GAME_IN_PROGRESS then
-		local time = GameRules:GetDOTATime( false, false )
-		if (time > self.nextWave)  then -- Если время больше чем следующая волна, то выполняем
-			self.nextWave = self.nextWave + 30
-			self.totalWaveFact = self.totalWaveFact + self.waveFact -- Записываем количество добитых крипов за одну линию в общее количество
-			print( "Total: " .. self.totalWaveFact .. " Previous Wave: " .. self.waveFact )
-			self.waveFact = 0 -- Сбрасываем количество крипов за линию
-
-			self.stage = 0 + self.dressingRoom -- Выводим из гримёрки на сцену
-			print("Spawned creeps on lane: " .. (self.stage / 3))
-			self.dressingRoom = 0 -- Освободили гримёрку
-		end
-	elseif GameRules:State_Get() >= DOTA_GAMERULES_STATE_POST_GAME then
-		return nil -- игра закончилась
-	end
-	return 0 -- Пока так, чтобы задержки вообще небыло, возможно стоит поставить больше
 end
 			
