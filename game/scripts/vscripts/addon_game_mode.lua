@@ -22,6 +22,18 @@ function Precache( context ) -- Загрузка моделей и звуков
 	]]
 end
 
+function CAddonTemplateGameMode:FinishWave(number) -- Подводит итоги по волне
+	local plan = math.min( (self.waves[number].size / 3), self.waves[number].available ) -- plan это сколько крипов мы должны были добить
+	plan = math.floor( plan + 0.5 ) -- Округление, на всякий случай, так как до десятой минуты прибавляем 1/3
+	local missed = math.max(0, plan - self.waves[number].farmed) -- Сколько крипов мы не зафармили, хотя могли
+
+	print("Wave " .. number .. " finished! Available: " .. self.waves[number].available .. " Farmed: " .. self.waves[number].farmed .. " Missed: " .. missed )
+	self.waves[number].plan = plan -- plan это план на волну, если волна не успеет закончится, то plan будет nil
+	self.waves[number].missed = missed -- missed это пропущенные крипы
+	self.totalLHlanes = self.totalLHlanes + self.waves[number].farmed
+	self.totalPlanLanes = self.totalPlanLanes + plan
+	self.totalMissedLanes = self.totalMissedLanes + missed
+end
 -- Create the game mode when we activate : Начало
 function Activate()
 	GameRules.AddonTemplate = CAddonTemplateGameMode() -- Создаём объект нашего класса и запоминаем его
@@ -47,6 +59,7 @@ function CAddonTemplateGameMode:InitGameMode() -- Подготовка пере�
 	self.totalMissedLanes = 0 -- Сколько пропустили из тех, которых должны были добить
 	
 	gameMode:SetFreeCourierModeEnabled( true ) -- Включили курьера
+	gameMode:SetUseDefaultDOTARuneSpawnLogic( true ) -- Включили обычные правила для рун
 end
 
 function ClosestTower ( entity ) -- Функция для поиска ближайшей башни
@@ -89,8 +102,8 @@ function CAddonTemplateGameMode:OnEntityKilled( event ) -- Функция, ко�
 
 		print("Player Distance: " .. PlayerDistance( killed ))
 
-		towerDistance = ClosestTower( killed )
-		playerDistance = PlayerDistance( killed )
+		local towerDistance = ClosestTower( killed )
+		local playerDistance = PlayerDistance( killed )
 
 		if time <= 600 then
 			self.waves[number].available = self.waves[number].available + 1/3 -- Если время меньше 10 минуты, то считаем только одну линию
@@ -103,17 +116,8 @@ function CAddonTemplateGameMode:OnEntityKilled( event ) -- Функция, ко�
 		else
 			print( "Not Farmed!" )
 		end
-		local plan = math.min( (self.waves[number].size / 3), self.waves[number].available ) -- plan это сколько крипов мы должны были добить
-		plan = math.floor( plan + 0.5 ) -- Округление, на всякий случай, так как до десятой минуты прибавляем 1/3
-		local missed = math.max(0, plan - self.waves[number].farmed) -- Сколько крипов мы не зафармили, хотя могли
-
-		self.totalPlanLanes = self.totalPlanLanes
-
 		if (self.waves[number].dead == self.waves[number].size) then -- Вывод если все крипы с одной волны умерли, т.е. волна закончилась полностью
-			print("Wave " .. number .. " finished! Available: " .. self.waves[number].available .. " Farmed: " .. self.waves[number].farmed .. " Missed: " .. missed )
-			self.totalLHlanes = self.totalLHlanes + self.waves[number].farmed
-			self.totalPlanLanes = self.totalPlanLanes + plan
-			self.totalMissedLanes = self.totalMissedLanes + missed
+			self:FinishWave( number )
 		end
 	end
 end
@@ -168,10 +172,18 @@ function CAddonTemplateGameMode:TimeOver()
 			i = i + 1 --Следующий чекпоинт
 		end
 		if i > LENGTH then -- Проверка конец ли
+			PauseGame( true )
+			GameRules:GetGameModeEntity():SetPauseEnabled( false ) -- Паузим игру после конца
+			for number, wave in pairs( self.waves ) do
+				if wave.plan == nil and wave.dead > 0 then
+					self:FinishWave( number )
+				end
+			end
+			CustomGameEventManager:Send_ServerToAllClients( "total_lane_farm", { lanesFarmed = self.totalLHlanes, lanesPlan = self.totalPlanLanes, lanesMissed = self.totalMissedLanes, waves = self.waves })
 			return nil -- Завершение если точки закончились
 		end
 	elseif GameRules:State_Get() >= DOTA_GAMERULES_STATE_POST_GAME then
-		return nil -- игра закончилась
+		return nil -- игра закончилась преждевременно
 	end
 	return 0.2 -- Будильник снова срабатывает через 0.2 секунды (Меньше задержка)
 end

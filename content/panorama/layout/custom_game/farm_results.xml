@@ -5,12 +5,61 @@
 	<scripts> <!-- Скрипты -->
 		<include src="file://{resources}/scripts/custom_game/farm_results.js"/> <!-- Подключаем JS файл который переносит минуту и нетворс -->
 	</scripts>
-	<Panel class="ResultsRoot"> <!-- Главная панель для всего -->
+	<Panel class="ResultsRoot" hittest="false"> <!-- Главная панель для всего -->
 		<Panel id="CheckPointPanel" class="ResultsPanel"> <!-- Панель под контрольные нетворсы -->
 			<Label id="ResultsLabel" class="ResultsText" text="Farm trainer: privet!" /> <!-- Надпись для вывода нетворса на контрольных минутах -->
 		</Panel>
 		<Panel id="NetWorthPanel" class="NetWorthATM"> <!-- Панель под нетворс в реальном времени -->
 			<Label id="NetworthLabel" class="NetworthText" text="Networth: " />
+		</Panel>
+		<Panel id="EndScreen" class="EndScreenClass"> <!-- Экран конца игры -->
+			<Label id="EndScreenLabel" class="EndScreenText" text="Game Over" /> <!-- Заголовок -->
+			<Label id="EndScreenSummary" class="EndScreenSummary" text="Lane creeps" /> <!-- Итог одной строкой, текст поставит JS -->
+
+			<Panel id="TabButtons" class="TabButtons"> <!-- Ряд кнопок-вкладок -->
+				<Button id="WavesTabButton" class="TabButton">
+					<Label class="TabButtonText" text="Waves" />
+				</Button>
+				<Button id="NetworthTabButton" class="TabButton">
+					<Label class="TabButtonText" text="Net Worth" />
+				</Button>
+			</Panel>
+
+			<Panel id="WavesTab" class="TabContent"> <!-- Вкладка с волнами -->
+				<Panel class="WavesRow"> <!-- Слева минуты, справа сетка -->
+					<Panel class="TimeLabels">
+						<Label class="TimeLabel" text="0:00" />
+						<Label class="TimeLabel" text="5:00" />
+						<Label class="TimeLabel" text="10:00" />
+						<Label class="TimeLabel" text="15:00" />
+						<Label class="TimeLabel" text="20:00" />
+					</Panel>
+					<Panel id="WavesGrid" class="WavesGrid" /> <!-- Сюда JS сложит клетки WaveCell -->
+				</Panel>
+
+				<Panel id="WaveInfo" class="WaveInfo"> <!-- Данные волны, на которую нажали. Тексты поставит JS -->
+					<Panel class="WaveInfoLeft">
+						<Label id="WaveInfoTitle" class="WaveInfoTitle" text="Click a wave" />
+						<Label id="WaveInfoTime" class="WaveInfoTime" text="" />
+					</Panel>
+					<Panel class="WaveInfoStat">
+						<Label id="WaveInfoAvailable" class="WaveInfoNumber" text="-" />
+						<Label class="WaveInfoCaption" text="Available" />
+					</Panel>
+					<Panel class="WaveInfoStat">
+						<Label id="WaveInfoFarmed" class="WaveInfoNumber WaveInfoGreen" text="-" />
+						<Label class="WaveInfoCaption" text="Farmed" />
+					</Panel>
+					<Panel class="WaveInfoStat">
+						<Label id="WaveInfoMissed" class="WaveInfoNumber WaveInfoRed" text="-" />
+						<Label class="WaveInfoCaption" text="Missed" />
+					</Panel>
+				</Panel>
+			</Panel>
+
+			<Panel id="NetworthTab" class="TabContent"> <!-- Вкладка с нетворсом -->
+				<Panel id="NetworthList" class="NetworthList" /> <!-- Сюда JS сложит строчки NetworthRow -->
+			</Panel>
 		</Panel>
 	</Panel>
 </root>

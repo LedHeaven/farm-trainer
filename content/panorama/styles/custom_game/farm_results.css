@@ -24,7 +24,201 @@
 	background-color: #000000aa; /*Цвет фона*/
 }
 
-.NetWorthATM { /*Текст*/
+.NetworthText { /*Текст*/
 	font-size: 15px; /*Размер Шрифта*/
 	color: white; /*Цвет шрифта*/
+}
+
+/*Экран конца игры*/
+
+.EndScreenClass { /*Стена на весь экран*/
+	width: 100%;
+	height: 100%;
+	background-color: #000000ff; /*Полностью чёрный, чтобы закрыть надпись про паузу*/
+	flow-children: down; /*Всё внутри встаёт сверху вниз*/
+}
+
+.EndScreenText { /*Заголовок Game Over*/
+	horizontal-align: center;
+	margin-top: 100px;
+	font-size: 48px;
+	color: white;
+}
+
+.EndScreenSummary { /*Итог под заголовком*/
+	horizontal-align: center;
+	margin-top: 8px;
+	font-size: 24px;
+	color: #a0a8b0;
+}
+
+.TabButtons { /*Ряд кнопок*/
+	horizontal-align: center;
+	margin-top: 32px;
+	flow-children: right; /*Кнопки встают слева направо*/
+}
+
+.TabButton { /*Одна кнопка*/
+	width: 180px;
+	height: 44px;
+	margin: 0px 6px;
+	background-color: #20262c;
+	border-bottom: 3px solid #20262c;
+}
+
+.TabButton:hover { /*Когда навёл мышку*/
+	background-color: #2e363e;
+}
+
+.TabButtonActive { /*Открытая сейчас вкладка, этот класс добавляет JS*/
+	border-bottom: 3px solid #4caf50;
+}
+
+.TabButtonText { /*Текст на кнопке*/
+	horizontal-align: center;
+	vertical-align: center;
+	font-size: 20px;
+	color: white;
+}
+
+.TabContent { /*Содержимое вкладки*/
+	horizontal-align: center;
+	margin-top: 32px;
+	flow-children: down;
+}
+
+.WavesRow { /*Минуты слева, сетка справа*/
+	flow-children: right;
+}
+
+.TimeLabels { /*Столбик с минутами*/
+	width: 80px;
+	flow-children: down;
+}
+
+.TimeLabel { /*Одна подпись, например 5:00*/
+	height: 50px;
+	margin: 4px 0px;
+	padding-top: 14px;
+	font-size: 17px;
+	color: #7d868e;
+}
+
+.WavesGrid { /*Сетка волн, 10 в ряд*/
+	width: 820px;
+	flow-children: right-wrap; /*Кончилось место, переходим на новую строку*/
+}
+
+.WaveCell { /*Одна клетка, одна волна*/
+	width: 74px;
+	height: 50px;
+	margin: 4px;
+	border-radius: 3px;
+	background-color: #30363c; /*Серая, пока JS не даст цвет*/
+	border-bottom: 5px solid #59626a;
+}
+
+.WaveCell:hover { /*Навёл мышку, клетка светлеет*/
+	brightness: 1.4;
+}
+
+.WaveCellText { /*Номер волны внутри клетки*/
+	horizontal-align: center;
+	vertical-align: center;
+	font-size: 19px;
+	color: #f0f2f4;
+}
+
+/*Цвета клеток. JS добавляет один из этих классов*/
+
+.WaveGreen { /*добил всё*/
+	background-color: #27462f;
+	border-bottom: 5px solid #4caf50;
+}
+
+.WaveLime { /*добил почти всё*/
+	background-color: #3b452b;
+	border-bottom: 5px solid #95ad41;
+}
+
+.WaveYellow { /*добил половину*/
+	background-color: #4f4426;
+	border-bottom: 5px solid #deaa32;
+}
+
+.WaveOrange { /*добил мало*/
+	background-color: #4e3627;
+	border-bottom: 5px solid #da7534;
+}
+
+.WaveRed { /*не добил никого*/
+	background-color: #4d2728;
+	border-bottom: 5px solid #d64036;
+}
+
+.WaveSelected { /*Клетка, на которую нажали*/
+	border: 2px solid white;
+}
+
+.WaveInfo { /*Плашка с данными волны*/
+	width: 812px;
+	height: 104px;
+	margin-top: 36px;
+	margin-left: 84px; /*Чтобы встала ровно под сетку*/
+	background-color: #14181c;
+	border-radius: 4px;
+	flow-children: right;
+}
+
+.WaveInfoLeft { /*Номер волны и время*/
+	width: 320px;
+	margin-left: 30px;
+	vertical-align: center;
+	flow-children: down;
+}
+
+.WaveInfoTitle {
+	font-size: 26px;
+	color: white;
+}
+
+.WaveInfoTime {
+	font-size: 19px;
+	color: #a0a8b0;
+}
+
+.WaveInfoStat { /*Число и подпись под ним*/
+	width: 150px;
+	vertical-align: center;
+	flow-children: down;
+}
+
+.WaveInfoNumber {
+	horizontal-align: center;
+	font-size: 30px;
+	color: white;
+}
+
+.WaveInfoCaption {
+	horizontal-align: center;
+	font-size: 17px;
+	color: #a0a8b0;
+}
+
+.WaveInfoGreen {
+	color: #4caf50;
+}
+
+.WaveInfoRed {
+	color: #e2574c;
+}
+
+.NetworthList { /*Список чекпоинтов*/
+	flow-children: down;
+}
+
+.NetworthRow { /*Одна строчка: минута и нетворс*/
+	margin-bottom: 12px;
+	font-size: 28px;
+	color: white;
 }

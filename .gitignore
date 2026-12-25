@@ -4,4 +4,4 @@
 
 # Кэш инструментов Доты (создаётся сам)
 tools_asset_info.bin
-tools_thumbnail_cache.sqlite3
+tools_thumbnail_cache.sqlite3*
