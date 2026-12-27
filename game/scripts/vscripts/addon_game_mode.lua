@@ -164,9 +164,12 @@ function CAddonTemplateGameMode:TimeOver()
 	if GameRules:State_Get() == DOTA_GAMERULES_STATE_GAME_IN_PROGRESS then
 		local time = GameRules:GetDOTATime( false, false ) -- Два false значат «не учитывать преигру и отрицательное время».
 		if time >= CHECKPOINTS[i] then -- Проверка времени
+			networth = PlayerResource:GetNetWorth(PLAYER_ID)
 			print(" Time is out " .. (CHECKPOINTS[i] / 60)) -- Вывод минуты
-			print(" Net Worth: " .. PlayerResource:GetNetWorth(PLAYER_ID)) -- Вывод нетворса
-			CustomGameEventManager:Send_ServerToAllClients( "farm_checkpoint", { minute = (CHECKPOINTS[i] / 60), networth = PlayerResource:GetNetWorth(PLAYER_ID)})
+			print(" Net Worth: " .. networth) -- Вывод нетворса
+			local lastHits = PlayerResource:GetLastHits( PLAYER_ID )
+			local denies = PlayerResource:GetDenies( PLAYER_ID )
+			CustomGameEventManager:Send_ServerToAllClients( "farm_checkpoint", { minute = (CHECKPOINTS[i] / 60), networth = networth, lastHits = lastHits, denies = denies})
 			-- CustomGameEventManager — «почтовая служба» Доты. Send_ServerToAllClients — «отправить с сервера всем игрокам» первый аргумент — название записки
 			-- Второй — таблица с данными. В Lua таблицу с именованными полями пишут так: { имя = значение, имя = значение }. Это как словарь в Python
 			i = i + 1 --Следующий чекпоинт
@@ -198,6 +201,6 @@ function CAddonTemplateGameMode:NetWorthATM() -- Нетворс в прямом 
 	elseif GameRules:State_Get() >= DOTA_GAMERULES_STATE_POST_GAME then
 		return nil -- игра закончилась
 	end
-	return 0.2 -- Будильник снова срабатывает через 0.2 секунды (Меньше задержка)
+	return 1 -- Будильник снова срабатывает через 1 секунду
 end
 			

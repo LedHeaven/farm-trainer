@@ -1,6 +1,11 @@
-
 let checkpointPanel = $( "#CheckPointPanel" ); //Ищем панель по id
 checkpointPanel.visible = false; //Прячем её в самом начале
+
+let checkpoints = [];
+let networthPerGame = [];
+
+let wavesSummary = "";
+let networthSummary = "";
 
 function HidePanel () { //Функция, которая прячет
     checkpointPanel.visible = false; //Прячем
@@ -10,17 +15,20 @@ function OnCheckpoint( data ) { //Просто функция
 
     checkpointPanel.visible = true; //Показываем панель
 
-    checkpointLabel.text = "Checkpoint received! minute: " + data.minute + " networth: " + data.networth; //Пишем что должно быть в надписи
+    checkpointLabel.text = "Checkpoint received! minute: " + data.minute + " networth: " + data.networth + " lastHits: " + data.lastHits + " denies: " + data.denies; //Пишем что должно быть в надписи
 
     $.Schedule( 5 , HidePanel ); //Через 5 секунд прячем.
 
     $.Msg( "Checkpoint received! minute: ", data.minute, " networth: ", data.networth ); //Как print, выписать в консоль. data.minute достать нужное поле.
+
+    checkpoints.push(data);
 }
 
 function NetWorthATM( networth ){
     let networthLabel = $( "#NetworthLabel");
 
     networthLabel.text = "Net Worth: " + networth.networth;
+    networthPerGame.push(networth.networth);
 
     //$.Msg( "Networth received! networth: ", networth.networth );
 }
@@ -37,12 +45,33 @@ function FormatTime( total ) {
     return minutes + ":" + seconds;
 }
 
+function ShowWaves() {
+    $( "#WavesTab" ).visible = true;
+    $( "#NetworthTab" ).visible = false;
+    $( "#WavesTabButton" ).AddClass( "TabButtonActive" );
+    $( "#NetworthTabButton" ).RemoveClass( "TabButtonActive" );
+    $( "#EndScreenSummary" ).text = "Lane creeps: " + wavesSummary.lanesFarmed + "/" + wavesSummary.lanesPlan;
+}
+
+function ShowNetWorth() {
+    $( "#NetworthTab" ).visible = true;
+    $( "#WavesTab" ).visible = false;
+    $( "#NetworthTabButton" ).AddClass( "TabButtonActive" );
+    $( "#WavesTabButton" ).RemoveClass( "TabButtonActive" );
+    $( "#EndScreenSummary" ).text = "Total Networth: " + networthSummary.networth;
+}
+
+ShowWaves();
+
 function FarmedLanes( data ) {
-    endScreenPanel.visible = true
+    endScreenPanel.visible = true;
+    wavesSummary = data;
+    networthSummary = checkpoints[checkpoints.length - 1];
     let endScreenLabel = $( "#EndScreenLabel");
     $.Msg("Results received! Plan: ", data.lanesPlan, " Farmed: ", data.lanesFarmed, " Missed: ", data.lanesMissed);
-    let grid = $( "#WavesGrid" );
-    $( "#EndScreenSummary" ).text = "Lane creeps " + data.lanesFarmed + "/" + data.lanesPlan;
+    let grid = $( "#WavesGrid" ); // Здесь хранятся клетки
+    let ntList = $( "#NetworthList" ); // Здесь хранится нетворс по чекпоинтам 
+    ShowWaves();
     let selectedCell = null;
     for(let number in data.waves){
         if ( number > 50 ) {
@@ -99,7 +128,22 @@ function FarmedLanes( data ) {
         }
         $.Msg("Wave: ", number, " Plan: ", wave.plan, " Farmed: ", wave.farmed, " Missed: ", wave.missed );
     }
+
+    for ( let point of checkpoints ) {
+        let minute = point.minute;
+        let networth = point.networth;
+        let lastHits = point.lastHits;
+        let denies = point.denies;
+        let row = $.CreatePanel("Label", ntList, "Networth" + minute);
+        row.AddClass( "NetworthRow" );
+        row.text = FormatTime( minute * 60 ) + "  " + networth + "\n" + lastHits + "/" + denies;
+    }
 }
+
+let netWorthButton = $( "#NetworthTabButton" );
+let wavesButton = $( "#WavesTabButton" );
+netWorthButton.SetPanelEvent( "onactivate", ShowNetWorth);
+wavesButton.SetPanelEvent( "onactivate", ShowWaves);
 
 GameEvents.Subscribe( "farm_checkpoint", OnCheckpoint ); //Когда придёт farm_checkpoint вызови OnCheckpoint
 GameEvents.Subscribe( "networth", NetWorthATM); //Так же с networth
