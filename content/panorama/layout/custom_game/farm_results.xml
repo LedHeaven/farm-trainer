@@ -58,7 +58,36 @@
 			</Panel>
 
 			<Panel id="NetworthTab" class="TabContent"> <!-- Вкладка с нетворсом -->
-				<Panel id="NetworthList" class="NetworthList" /> <!-- Сюда JS сложит строчки NetworthRow -->
+				<Panel id="NetworthGraph" class="NetworthGraph">
+					<Panel id="GraphGold" class="GraphGold" />
+    				<Panel id="GraphCursor" class="GraphCursor" />
+    				<Label id="GraphTime" class="GraphTime" text="0:00" />
+					<Panel id="ArrowContainer" class="ArrowContainer">
+						<Panel class="ArrowTip">
+							<Panel class="TipTop" />
+							<Panel class="TipBottom" />
+						</Panel>
+						<Panel class="Gold"/>
+						<Label id="GraphNetworth" class="GraphNetworth" text="0" />
+					</Panel>
+				</Panel>
+				<Panel id="NetworthList" class="NetworthList">
+					<Panel class="NtInfoStat">
+						<Label id= "NtCaption1st" class="NtInfoCaption" text="-" />
+						<Label id="NtInfo1st" class="NtInfoNumber" text="-" />
+						<Label id="LhDenies1st" class="LhDenies" text="-" />
+					</Panel>
+					<Panel class="NtInfoStat">
+						<Label id= "NtCaption2nd" class="NtInfoCaption" text="-" />
+						<Label id="NtInfo2nd" class="NtInfoNumber" text="-" />
+						<Label id="LhDenies2nd" class="LhDenies" text="-" />
+					</Panel>
+					<Panel class="NtInfoStat">
+						<Label id= "NtCaption3rd" class="NtInfoCaption" text="-" />
+						<Label id="NtInfo3rd" class="NtInfoNumber" text="-" />
+						<Label id="LhDenies3rd" class="LhDenies" text="-" />
+					</Panel>
+				</Panel>
 			</Panel>
 		</Panel>
 	</Panel>
