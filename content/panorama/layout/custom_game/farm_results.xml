@@ -26,35 +26,67 @@
 			</Panel>
 
 			<Panel id="WavesTab" class="TabContent"> <!-- Вкладка с волнами -->
-				<Panel class="WavesRow"> <!-- Слева минуты, справа сетка -->
+				<Panel class="WavesLayout"> <!-- Сверху карта и плашка, снизу сетка -->
+					<Panel id="WavesTop" class="WavesTop"> <!-- Карта и плашка-->
+						<Panel id="WaveMap" class="WaveMap" /> <!-- Левая: карта -->
+						<Panel id="WaveInfo" class="WaveInfo"> <!-- Данные волны, на которую нажали. Тексты поставит JS -->
+							<Panel class="WaveInfoBody">
+								<Panel class="WaveInfoTop"> <!-- Название и три числа -->
+									<Panel class="WaveInfoLeft">
+										<Label id="WaveInfoTitle" class="WaveInfoTitle" text="Click a wave" />
+										<Label id="WaveInfoTime" class="WaveInfoTime" text="" />
+									</Panel>
+									<Panel class="WaveInfoStat">
+										<Label id="WaveInfoAvailable" class="WaveInfoNumber" text="-" />
+										<Label class="WaveInfoCaption" text="Available" />
+									</Panel>
+									<Panel class="WaveInfoStat">
+										<Label id="WaveInfoFarmed" class="WaveInfoNumber WaveInfoGreen" text="-" />
+										<Label class="WaveInfoCaption" text="Farmed" />
+									</Panel>
+									<Panel class="WaveInfoStat">
+										<Label id="WaveInfoMissed" class="WaveInfoNumber WaveInfoRed" text="-" />
+										<Label class="WaveInfoCaption" text="Missed" />
+									</Panel>
+								</Panel>
+								<Panel class="WaveInfoLine" />
+								<Label id="MissedTitle" class="MissedTitle" text="Missed creeps" />
+								<Panel id="MissedList" class="MissedList" /> <!-- Сюда JS сложит строки MissedRow -->
+							</Panel>
+							<Panel class="WaveLegend"> <!-- Что значат значки -->
+								<Panel class="IconFarmed" />
+								<Label class="LegendText" text="Farmed" />
+								<Panel class="IconMissed" />
+								<Label class="LegendText" text="Missed" />
+								<Panel class="IconOther" />
+								<Label class="LegendText" text="Other" />
+							</Panel>
+						</Panel>
+					</Panel> <!-- закрыли верхнюю -->
+					<Panel class="WavesRow">
+						<Panel class="WaveTipRow" hittest="false"> <!-- Подпись над волной, по ней ездит WaveTip -->
+							<Panel id="WaveTip" class="WaveTip" hittest="false">
+								<Panel class="WaveTipBox" hittest="false">
+									<Label id="WaveTipTitle" class="WaveTipTitle" text="Wave 1" />
+									<Panel class="IconFarmed" />
+									<Label id="WaveTipFarmed" class="WaveTipNumber" text="4" />
+									<Panel id="WaveTipCross" class="IconMissed" />
+									<Label id="WaveTipMissed" class="WaveTipNumber" text="0" />
+								</Panel>
+							</Panel>
+						</Panel>
+						<Panel class="WavesStrip" /> <!-- Тёмная полоса под волнами -->
+						<Panel id="WavesGrid" class="WavesGrid" /> <!-- Сюда JS сложит клетки WaveCell -->
+					</Panel>
 					<Panel class="TimeLabels">
-						<Label class="TimeLabel" text="0:00" />
+						<Label class="TimeLabel TimeFirst" text="0:00" />
 						<Label class="TimeLabel" text="5:00" />
 						<Label class="TimeLabel" text="10:00" />
 						<Label class="TimeLabel" text="15:00" />
 						<Label class="TimeLabel" text="20:00" />
+						<Label class="TimeLabel TimeLast" text="25:00" />
 					</Panel>
-					<Panel id="WavesGrid" class="WavesGrid" /> <!-- Сюда JS сложит клетки WaveCell -->
-				</Panel>
-
-				<Panel id="WaveInfo" class="WaveInfo"> <!-- Данные волны, на которую нажали. Тексты поставит JS -->
-					<Panel class="WaveInfoLeft">
-						<Label id="WaveInfoTitle" class="WaveInfoTitle" text="Click a wave" />
-						<Label id="WaveInfoTime" class="WaveInfoTime" text="" />
-					</Panel>
-					<Panel class="WaveInfoStat">
-						<Label id="WaveInfoAvailable" class="WaveInfoNumber" text="-" />
-						<Label class="WaveInfoCaption" text="Available" />
-					</Panel>
-					<Panel class="WaveInfoStat">
-						<Label id="WaveInfoFarmed" class="WaveInfoNumber WaveInfoGreen" text="-" />
-						<Label class="WaveInfoCaption" text="Farmed" />
-					</Panel>
-					<Panel class="WaveInfoStat">
-						<Label id="WaveInfoMissed" class="WaveInfoNumber WaveInfoRed" text="-" />
-						<Label class="WaveInfoCaption" text="Missed" />
-					</Panel>
-				</Panel>
+				</Panel> <!-- закрыли большую -->
 			</Panel>
 
 			<Panel id="NetworthTab" class="TabContent"> <!-- Вкладка с нетворсом -->

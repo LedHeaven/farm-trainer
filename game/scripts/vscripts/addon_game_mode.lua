@@ -33,6 +33,7 @@ function CAddonTemplateGameMode:FinishWave(number) -- Подводит итог�
 	self.totalLHlanes = self.totalLHlanes + self.waves[number].farmed
 	self.totalPlanLanes = self.totalPlanLanes + plan
 	self.totalMissedLanes = self.totalMissedLanes + missed
+
 end
 -- Create the game mode when we activate : Начало
 function Activate()
@@ -97,6 +98,9 @@ function CAddonTemplateGameMode:OnEntityKilled( event ) -- Функция, ко�
 		print( "Distance: " .. ClosestTower( killed ) )
 		print( "Wave: " .. number ) 
 
+		local creepPos = killed:GetAbsOrigin()
+		local heroPos = PlayerResource:GetSelectedHeroEntity( PLAYER_ID ):GetAbsOrigin()
+
 		self.waves[number].dead = self.waves[number].dead + 1 -- Увеличиваем количество умерших на 1
 		print(self.waves[number].dead .. "/" .. self.waves[number].size)
 
@@ -105,17 +109,34 @@ function CAddonTemplateGameMode:OnEntityKilled( event ) -- Функция, ко�
 		local towerDistance = ClosestTower( killed )
 		local playerDistance = PlayerDistance( killed )
 
+		local availableFlag = false
+		local status
+
 		if time <= 600 then
 			self.waves[number].available = self.waves[number].available + 1/3 -- Если время меньше 10 минуты, то считаем только одну линию
+			availableFlag = true
 		elseif towerDistance <= TOWER_RADIUS or (playerDistance <= PLAYER_RADIUS and towerDistance <= T_R_PLAYER_LANE) or playerDistance <= NEAR_RADIUS then -- Если крипы близко к таверу или игрок близко к относительно близким крипам или если игрок сам прям возле крипов
 			self.waves[number].available = self.waves[number].available + 1 -- Возможный крип + 1
+			availableFlag = true
 		end
 		if (attacker:GetPlayerOwnerID() == PLAYER_ID) then -- Проверяем был ли это игрок или принадлежащие ему существа
 			print( "Farmed!" )
 			self.waves[number].farmed = self.waves[number].farmed + 1
+			status = "Farmed"
 		else
 			print( "Not Farmed!" )
+			if(availableFlag == true) then
+				status = "Missed"
+			else
+				status = "Other"
+			end
 		end
+			table.insert(self.waves[number].creeps, {
+				status = status, 
+				x = creepPos.x, y = creepPos.y,
+				heroX = heroPos.x, heroY = heroPos.y,
+    			time = math.floor( time )
+			} )
 		if (self.waves[number].dead == self.waves[number].size) then -- Вывод если все крипы с одной волны умерли, т.е. волна закончилась полностью
 			self:FinishWave( number )
 		end
@@ -140,7 +161,7 @@ function CAddonTemplateGameMode:OnNpcSpawned( event ) -- Функция, кот�
 		end
 		self.creepWave[event.entindex] = number 
 		if(self.waves[number] == nil) then -- Если карточки для волны с таким номером ещё нет, то создаём
-			self.waves[number] = {size = 0, dead = 0, farmed = 0, available = 0} -- size это количество крипов в волне, dead сколько из них умрёт, farmed сколько добьём
+			self.waves[number] = {size = 0, dead = 0, farmed = 0, available = 0, creeps = {}} -- size это количество крипов в волне, dead сколько из них умрёт, farmed сколько добьём
 			-- available сколько доступно, чтобы добить
 		end
 		self.waves[number].size = self.waves[number].size + 1 -- Увеличиваем количество на 1

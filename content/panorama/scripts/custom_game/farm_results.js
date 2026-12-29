@@ -3,9 +3,17 @@ checkpointPanel.visible = false; //Прячем её в самом начале
 
 let checkpoints = [];
 let networthPerGame = [];
+let waveBars = [];
+let waveHeights = [];
+
+let rowWidth = 0;
+let rowHeight = 66;
 
 let graphWidth = 1500;
 let graphHeight = 500;
+
+let mapSize = 430;
+let mapEdge = 8375;
 
 let graphCanvas = $.CreatePanel( "UICanvas", $( "#NetworthGraph" ), "GraphCanvas" );
 graphCanvas.style.width = graphWidth + "px";
@@ -23,6 +31,14 @@ function GraphY( networth, graphTop ){
         return graphHeight;
     }
     return graphHeight - networth / graphTop * graphHeight;
+}
+
+function MapX( x ){
+    return (x + mapEdge) / (mapEdge * 2) * mapSize;
+}
+
+function MapY( y ){
+    return mapSize - (y + mapEdge) / (mapEdge * 2) * mapSize;
 }
 
 function HidePanel () { //Функция, которая прячет
@@ -95,7 +111,50 @@ function DrawGraph() {
     graphCanvas.DrawSoftLinePointsJS( points.length / 2, points, 2, 1, "#ffdf00" );
 }
 
-function MoveCursor() {
+function WavesCursor(){
+    let row = $( "#WavesGrid" );
+    let mouse = GameUI.GetCursorPosition();
+    let corner = row.GetPositionWithinWindow();  
+
+    
+    let x = ( mouse[0] - corner.x ) / row.actualuiscale_x; 
+    let y = ( mouse[1] - corner.y ) / row.actualuiscale_x; 
+
+    let onRow = true;
+
+    if ( x < 0 || x >= rowWidth || y <= 0 || y >= rowHeight) {
+        onRow = false;
+    }
+    
+    for ( let i = 0; i < waveBars.length; i++ ) {
+        let middle = i * 30 + 15;
+        let distance = Math.abs( x - middle );
+        let rise = 0;
+        if ( distance < 99 && onRow ) {
+            rise = 3.5 + 3.5 * Math.cos( Math.PI * distance / 99 );
+        }
+        waveHeights[i] += ( 34 + rise - waveHeights[i] ) * 0.40;
+        waveBars[i].style.height = waveHeights[i] + "px";
+    }
+
+    $( "#WaveTip" ).visible = onRow;
+
+    if ( onRow ) {
+        let index = Math.floor( x / 30 );
+        let middle = index * 30 + 15;
+        let tipTitle = $( "#WaveTipTitle" );
+        let wave = wavesSummary.waves[index + 1];
+        tipTitle.text = "Wave " + ( index + 1 );
+        $( "#WaveTipFarmed" ).text = wave.farmed;
+        $( "#WaveTipMissed" ).text = wave.missed || 0;
+        $( "#WaveTip" ).style.position = ( middle - 120 ) + "px 0px 0px";
+    }
+
+    $.Schedule( 0.01, WavesCursor ); //Запускает функцию ещё раз, чтобы она постоянно проверялась
+
+}
+
+function NtCursor() {
     let graph = $( "#NetworthGraph" );
     let mouse = GameUI.GetCursorPosition();        // где мышка на экране возвращает список [x,y]
     let corner = graph.GetPositionWithinWindow();  // где левый верхний угол графика Возвращает объект {x: -, y: - }
@@ -139,7 +198,8 @@ function MoveCursor() {
         $( "#ArrowContainer" ).style.position = (x - 5) + "px " + yPX + "px 0px";
         
     }
-    $.Schedule( 0.01, MoveCursor ); //Запускает функцию ещё раз, чтобы она постоянно проверялась
+
+    $.Schedule( 0.01, NtCursor ); //Запускает функцию ещё раз, чтобы она постоянно проверялась
 }
 
 function ShowWaves() {
@@ -162,6 +222,7 @@ function ShowNetWorth() {
 ShowWaves();
 
 function FarmedLanes( data ) {
+
     endScreenPanel.visible = true;
     wavesSummary = data;
     networthSummary = checkpoints[checkpoints.length - 1];
@@ -176,12 +237,19 @@ function FarmedLanes( data ) {
         let wave = data.waves[number];
         let cell = $.CreatePanel("Button", grid, "Wave" + number);
         cell.AddClass( "WaveCell" );
-        let cellText = $.CreatePanel("Label", cell, "WaveText" + number);
-        cellText.AddClass( "WaveCellText" );
-        cellText.text = number;
+        let cellBar = $.CreatePanel("Panel", cell, "");
+        cellBar.AddClass( "WaveBar");
+        let cellFill = $.CreatePanel("Panel", cellBar, ""); // тёмная середина волны
+        cellFill.AddClass( "WaveFill");
+        waveBars.push( cellBar );
+        waveHeights.push( 34 );
+        let cellDash = $.CreatePanel("Panel", cell, "");
+        cellDash.AddClass( "WaveDash");
+        rowWidth += 30;
         cell.SetPanelEvent( "onactivate", function() {
             $( "#WaveInfoTitle" ).text = "Wave " + number;
             $( "#WaveInfoFarmed" ).text = wave.farmed;
+
             if(wave.plan === undefined){
                 $( "#WaveInfoAvailable" ).text = "-";
                 $( "#WaveInfoMissed" ).text = "-";
@@ -190,12 +258,93 @@ function FarmedLanes( data ) {
                 $( "#WaveInfoAvailable" ).text = wave.plan;
                 $( "#WaveInfoMissed" ).text = wave.missed;
             }
-            $( "#WaveInfoTime" ).text = FormatTime(( number - 1 ) * 30) + " - " + FormatTime(( number ) * 30);
+            $( "#WaveInfoTime" ).text = "Spawned at " + FormatTime(( number - 1 ) * 30);
             if(selectedCell !== null){
                 selectedCell.RemoveClass( "WaveSelected" );
             }
             cell.AddClass( "WaveSelected" );
             selectedCell = cell;
+
+            let list = $( "#MissedList" );
+            list.RemoveAndDeleteChildren();
+
+            // 1. собираем всех потерянных и считаем расстояние
+            let missedCreeps = [];
+            for ( let key in wave.creeps ) {
+                let creep = wave.creeps[key];
+                if ( creep.status === "Missed" ) {
+                    creep.distance = Math.hypot( creep.x - creep.heroX, creep.y - creep.heroY );
+                    missedCreeps.push( creep );
+                }
+            }
+
+            // 2. ближние вперёд, берём столько, сколько не хватило
+            missedCreeps.sort( ( a, b ) => a.distance - b.distance );
+            missedCreeps = missedCreeps.slice( 0, wave.missed || 0 );
+            missedCreeps.sort( ( a, b ) => a.time - b.time );
+
+            let selectedRow = null;
+            let selectedMark = null;
+
+            // 3. рисуем строки
+            for ( let creep of missedCreeps ) {
+                let missedRow = $.CreatePanel( "Button", list, "" );
+                missedRow.AddClass( "MissedRow" );
+
+                let icon = $.CreatePanel( "Panel", missedRow, "" );
+                icon.AddClass( "IconMissed" );
+
+                let timeLabel = $.CreatePanel( "Label", missedRow, "" );
+                timeLabel.AddClass( "MissedTime" );
+                timeLabel.text = FormatTime( creep.time );
+
+                let missedLabel = $.CreatePanel( "Label", missedRow, "" );
+                missedLabel.AddClass( "MissedText" );
+                missedLabel.text = "You were: " + Math.round(creep.distance) + " away";
+
+                creep.select = function() {
+                    if ( selectedRow !== null ) {
+                        selectedRow.RemoveClass( "MissedRowSelected" );
+                        selectedMark.RemoveClass( "MapMarkBig" );
+                    }
+                    missedRow.AddClass( "MissedRowSelected" );
+                    creep.mark.AddClass( "MapMarkBig" );
+                    selectedRow = missedRow;
+                    selectedMark = creep.mark;
+                    heroIcon.visible = true;
+                    heroIcon.style.position = ( MapX( creep.heroX ) - 16 ) + "px " + ( MapY( creep.heroY ) - 16 ) + "px 0px";
+                }
+                missedRow.SetPanelEvent( "onactivate", creep.select );
+            }
+            // 4. значки на карте
+            let map = $( "#WaveMap" );
+            map.RemoveAndDeleteChildren();
+
+            for ( let key in wave.creeps ) {
+                let creep = wave.creeps[key];
+                let mark = $.CreatePanel( "Panel", map, "" );
+                creep.mark = mark;
+                mark.AddClass( "MapMark" );
+                mark.style.position = ( MapX( creep.x ) - 10 ) + "px " + ( MapY( creep.y ) - 10 ) + "px 0px";
+
+                if(creep.status === "Farmed"){
+                    mark.AddClass( "IconFarmed" );
+                }
+                else if (missedCreeps.includes( creep )){
+                    mark.AddClass( "IconMissed");
+                }
+                else{
+                    mark.AddClass( "IconOther" );
+                }
+            }
+            // 5. иконка героя, пока спрятана
+            let heroName = Players.GetPlayerSelectedHero( Players.GetLocalPlayer() );
+            let heroIcon = $.CreatePanel( "DOTAHeroImage", map, "", { heroname: heroName, heroimagestyle: "icon" } );
+            heroIcon.AddClass( "MapHero" );
+            heroIcon.visible = false;
+            if ( missedCreeps.length > 0 ) {
+                missedCreeps[0].select();
+            }
 
         } );
 
@@ -244,7 +393,8 @@ let wavesButton = $( "#WavesTabButton" );
 netWorthButton.SetPanelEvent( "onactivate", ShowNetWorth);
 wavesButton.SetPanelEvent( "onactivate", ShowWaves);
 
-$.Schedule( 0.1, MoveCursor );
+$.Schedule( 0.1, WavesCursor );
+$.Schedule( 0.1, NtCursor );
 
 GameEvents.Subscribe( "farm_checkpoint", OnCheckpoint ); //Когда придёт farm_checkpoint вызови OnCheckpoint
 GameEvents.Subscribe( "networth", NetWorthATM); //Так же с networth
