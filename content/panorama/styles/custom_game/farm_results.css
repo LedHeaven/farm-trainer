@@ -38,6 +38,56 @@
 	flow-children: down; /*Всё внутри встаёт сверху вниз*/
 }
 
+.ExitButton { /*Выход, левый верхний угол*/
+	ignore-parent-flow: true; /*Не встаёт в столбик с остальными*/
+	width: 120px;
+	height: 44px;
+	margin-left: 40px;
+	margin-top: 40px;
+	background-color: #20262c;
+	border-radius: 6px;
+	transition-property: background-color;
+	transition-duration: 0.15s;
+}
+
+.ExitButton:hover {
+	background-color: #7a2f2a;
+}
+
+.ExitButtonText {
+	horizontal-align: center;
+	vertical-align: center;
+	font-size: 20px;
+	color: white;
+}
+
+.HeroInfo { /*Портрет и имя героя, правый верхний угол*/
+	ignore-parent-flow: true; /*Не встаёт в столбик с остальными*/
+	height: 54px;
+	margin-top: 35px; /*Середина на одной высоте с кнопкой Exit*/
+	margin-right: 40px;
+	horizontal-align: right;
+	flow-children: right;
+}
+
+.HeroPortrait {
+	width: 96px;
+	height: 54px;
+	border-radius: 4px;
+}
+
+.HeroPortraitImage { /*Сама картинка, её создаёт JS*/
+	width: 100%;
+	height: 100%;
+}
+
+.HeroName {
+	margin-left: 16px;
+	vertical-align: center;
+	font-size: 28px;
+	color: white;
+}
+
 .EndScreenText { /*Заголовок Game Over*/
 	horizontal-align: center;
 	margin-top: 100px;
@@ -50,6 +100,7 @@
 	margin-top: 8px;
 	font-size: 24px;
 	color: #a0a8b0;
+	min-height: 28px; /*Чтобы кнопки не прыгали, когда текста нет*/
 }
 
 .TabButtons { /*Ряд кнопок*/
@@ -273,7 +324,6 @@
 	background-size: 100% 100%;
 	border-radius: 4px;
 }
-
 
 .WavesGrid { /*50 волн в одну линию*/
 	height: 66px; /*60 полоса + 6 сверху под подложку*/
@@ -588,4 +638,267 @@
 	color:rgb(255, 223, 0);
 	background-color: #101010;
 	border-radius: 0px 6px 6px 0px;
+}
+
+/*Вкладка Movement: повтор игры. Карта, данные на этот момент, перемотка*/
+
+.MovementTop { /*Карта и плашка рядом, по центру*/
+	horizontal-align: center;
+	flow-children: right;
+}
+
+.MoveMap { /*Карта, по которой ходит герой*/
+	width: 430px; /*Как mapSize в JS*/
+	height: 430px;
+	background-image: url("file://{images}/custom_game/simplemap2.png");
+	background-size: 100% 100%;
+	border-radius: 4px;
+}
+
+.PathCanvas { /*Холст для линии, ровно поверх карты*/
+	width: 430px; /*Как mapSize в JS*/
+	height: 430px;
+}
+
+.HeatMap { /*Большая карта для теплокарты*/
+	width: 540px;
+	height: 540px;
+	horizontal-align: center;
+	background-image: url("file://{images}/custom_game/simplemap2.png");
+	background-size: 100% 100%;
+	border-radius: 4px;
+}
+
+.HeatHex { /*Одна сота. Картинка белая, цвет ей даёт wash-color из классов ниже*/
+	width: 16px;
+	height: 18px;
+	background-image: url("file://{images}/custom_game/hex.png");
+	background-size: 100% 100%;
+}
+
+.Heat1 { /*просто прошёл*/
+	wash-color: #5a6470;
+	opacity: 0.44;
+}
+
+.Heat2 {
+	wash-color: #7c6f63;
+	opacity: 0.52;
+}
+
+.Heat3 {
+	wash-color: #a17c54;
+	opacity: 0.59;
+}
+
+.Heat4 {
+	wash-color: #cf8d3d;
+	opacity: 0.67;
+}
+
+.Heat5 {
+	wash-color: #ea882f;
+	opacity: 0.75;
+}
+
+.Heat6 {
+	wash-color: #f36b29;
+	opacity: 0.83;
+}
+
+.Heat7 {
+	wash-color: #ef4826;
+	opacity: 0.90;
+}
+
+.Heat8 { /*стоял дольше всего*/
+	wash-color: #e62323;
+	opacity: 0.97;
+}
+
+.MovementCaption { /*Плашка: что было у игрока в этот момент*/
+	width: 586px;
+	height: 430px;
+	margin-left: 40px;
+	background-color: #14181c;
+	border-radius: 4px;
+}
+
+.ModeButtons { /*Три кнопки режимов над картой*/
+	margin-bottom: 24px;
+	horizontal-align: center;
+	flow-children: right;
+}
+
+.ModeButton {
+	width: 160px;
+	height: 40px;
+	margin: 0px 5px;
+	background-color: #20262c;
+	border-radius: 6px;
+	transition-property: background-color;
+	transition-duration: 0.15s;
+}
+
+.ModeButton:hover {
+	background-color: #2e363e;
+}
+
+.ModeButtonText {
+	horizontal-align: center;
+	vertical-align: center;
+	font-size: 18px;
+	color: #a0a8b0;
+}
+
+.ReplayInfo, .PathInfo { /*Содержимое плашки. Для Replay и Path оно разное*/
+	width: 100%;
+	margin-top: 50px;
+	flow-children: down;
+}
+
+.MoveWhen { /*За какое время показаны числа*/
+	horizontal-align: center;
+	font-size: 26px;
+	color: #a0a8b0;
+}
+
+.MoveStats { /*Два числа рядом*/
+	margin-top: 36px;
+	horizontal-align: center;
+	flow-children: down;
+}
+
+.MoveStat { /*Число и подпись под ним*/
+	width: 230px;
+	flow-children: down;
+}
+
+.MoveNumber {
+	horizontal-align: center;
+	font-size: 44px;
+	color: white;
+}
+
+.MoveGold {
+	margin-top: 30px;
+	color: #ffdf00;
+}
+
+.MoveStatCaption {
+	margin-top: 4px;
+	horizontal-align: center;
+	font-size: 18px;
+	color: #7d868e;
+}
+
+.Time { /*Всё про время: дорожка, минуты, кнопка*/
+	width: 1526px;
+	margin-top: 44px;
+	flow-children: down;
+	overflow: noclip;
+}
+
+.TimeLine { /*Место под дорожку и ползунок. 1500px = 1500 секунд, 1px = 1 секунда*/
+	width: 1500px;
+	height: 36px;
+	horizontal-align: center;
+	overflow: noclip;
+}
+
+.TimeRail { /*Сама дорожка, тонкая линия*/
+	width: 100%;
+	height: 8px;
+	vertical-align: center;
+	background-color: #2a3036;
+	border-radius: 4px;
+}
+
+.TimeSlider, .TimeFrom, .TimeTo { /*Ползунки со временем. Их двигает JS. Ширина 70, поэтому середина на 35*/
+	width: 60px;
+	height: 36px;
+	background-color: #39434c;
+	border-radius: 8px;
+	transition-property: background-color;
+	transition-duration: 0.15s;
+}
+
+.TimeSlider { /*Стоит на 0:00*/
+	position: 0px 0px 0px;
+}
+
+.TimeFrom { /*Начало отрезка, стоит на 5:00, это 300px*/
+	position: 0px 0px 0px;
+}
+
+.TimeTo { /*Конец отрезка, стоит на 10:00, это 600px*/
+	position: 60px 0px 0px;
+}
+
+.TimeRange { /*Светлая часть дорожки между двумя ползунками. JS меняет место и ширину*/
+	width: 300px;
+	height: 8px;
+	position: 300px 14px 0px; /*14 сверху, чтобы лечь ровно на дорожку*/
+	background-color: #4caf50;
+}
+
+.TimeSlider:hover, .TimeFrom:hover, .TimeTo:hover {
+	background-color: #4d5a65;
+}
+
+.TimeSliderText {
+	horizontal-align: center;
+	vertical-align: center;
+	font-size: 20px;
+	color: white;
+}
+
+.Play { /*Кнопка пуск, по центру под дорожкой*/
+	width: 64px;
+	height: 64px;
+	margin-top: 16px;
+	horizontal-align: center;
+	background-color: #20262c;
+	border-radius: 32px; /*Половина размера, поэтому круглая*/
+	transition-property: background-color;
+	transition-duration: 0.15s;
+}
+
+.Play:hover {
+	background-color: #2e363e;
+}
+
+.PlayIcon { /*Треугольник*/
+	width: 28px;
+	height: 28px;
+	horizontal-align: center;
+	vertical-align: center;
+	background-image: url("file://{images}/custom_game/icon_play.png");
+	background-size: 100% 100%;
+}
+
+.PlayIcon.Playing { /*Две палочки, то есть пауза. JS добавит Playing, пока повтор идёт*/
+	background-image: url("file://{images}/custom_game/icon_pause.png");
+}
+
+/*Режимы. На MovementTab всегда висит один класс: ModeReplay, ModePath или ModeHeat*/
+
+.ModeReplay .TimeFrom, .ModeReplay .TimeTo, .ModeReplay .TimeRange, .ModeReplay .PathInfo, .ModeReplay .HeatMap, .ModeReplay .PathCanvas, .ModeReplay .PathHero { /*Replay: только один ползунок*/
+	visibility: collapse;
+}
+
+.ModePath .TimeSlider, .ModePath .Play, .ModePath .ReplayInfo, .ModePath .HeatMap, .ModePath .ReplayHero { /*Path: два ползунка, без пуска*/
+	visibility: collapse;
+}
+
+.ModeHeat .MovementTop, .ModeHeat .Time { /*Heatmap: только большая карта*/
+	visibility: collapse;
+}
+
+.ModeReplay #ModeReplayButton, .ModePath #ModePathButton, .ModeHeat #ModeHeatButton { /*Кнопка текущего режима*/
+	background-color: #39434c;
+}
+
+.ModeReplay #ModeReplayButton Label, .ModePath #ModePathButton Label, .ModeHeat #ModeHeatButton Label {
+	color: white;
 }

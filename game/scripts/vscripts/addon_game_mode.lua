@@ -216,7 +216,10 @@ function CAddonTemplateGameMode:NetWorthATM() -- Нетворс в прямом 
 	if GameRules:State_Get() == DOTA_GAMERULES_STATE_GAME_IN_PROGRESS then
 		-- print(" Net Worth: " .. PlayerResource:GetNetWorth(PLAYER_ID)) -- Вывод нетворса в консоль
 		local networth = PlayerResource:GetNetWorth(PLAYER_ID)
-		CustomGameEventManager:Send_ServerToAllClients( "networth", {networth = PlayerResource:GetNetWorth(PLAYER_ID)})
+		local heroPos = PlayerResource:GetSelectedHeroEntity( PLAYER_ID ):GetAbsOrigin()
+		local lastHits = PlayerResource:GetLastHits( PLAYER_ID )
+		local denies = PlayerResource:GetDenies( PLAYER_ID ) 
+		CustomGameEventManager:Send_ServerToAllClients( "networth", { networth = networth, x = heroPos.x, y = heroPos.y, lastHits = lastHits, denies = denies } )
 		-- CustomGameEventManager — «почтовая служба» Доты. Send_ServerToAllClients — «отправить с сервера всем игрокам» первый аргумент — название записки
 		-- Второй — таблица с данными. В Lua таблицу с именованными полями пишут так: { имя = значение, имя = значение }. Это как словарь в Python
 	elseif GameRules:State_Get() >= DOTA_GAMERULES_STATE_POST_GAME then

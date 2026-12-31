@@ -13,6 +13,13 @@
 			<Label id="NetworthLabel" class="NetworthText" text="Networth: " />
 		</Panel>
 		<Panel id="EndScreen" class="EndScreenClass"> <!-- Экран конца игры -->
+			<Button id="ExitButton" class="ExitButton"> <!-- Выход из игры, левый верхний угол -->
+				<Label class="ExitButtonText" text="Exit" />
+			</Button>
+			<Panel class="HeroInfo"> <!-- На каком герое играли, ставит JS -->
+				<Panel id="HeroPortrait" class="HeroPortrait" />
+				<Label id="HeroName" class="HeroName" text="" />
+			</Panel>
 			<Label id="EndScreenLabel" class="EndScreenText" text="Game Over" /> <!-- Заголовок -->
 			<Label id="EndScreenSummary" class="EndScreenSummary" text="Lane creeps" /> <!-- Итог одной строкой, текст поставит JS -->
 
@@ -22,6 +29,9 @@
 				</Button>
 				<Button id="NetworthTabButton" class="TabButton">
 					<Label class="TabButtonText" text="Net Worth" />
+				</Button>
+				<Button id="MovementTabButton" class="TabButton">
+					<Label class="TabButtonText" text="Movement" />
 				</Button>
 			</Panel>
 
@@ -119,6 +129,79 @@
 						<Label id="NtInfo3rd" class="NtInfoNumber" text="-" />
 						<Label id="LhDenies3rd" class="LhDenies" text="-" />
 					</Panel>
+				</Panel>
+			</Panel>
+			<Panel id="MovementTab" class="TabContent"> <!-- Вкладка с движением героя. Класс режима вешает JS: ModeReplay, ModePath или ModeHeat: какой режим открыт -->
+				<Panel class="ModeButtons"> <!-- Кнопки режимов -->
+					<Button id="ModeReplayButton" class="ModeButton">
+						<Label class="ModeButtonText" text="Replay" />
+					</Button>
+					<Button id="ModePathButton" class="ModeButton">
+						<Label class="ModeButtonText" text="Path" />
+					</Button>
+					<Button id="ModeHeatButton" class="ModeButton">
+						<Label class="ModeButtonText" text="Heatmap" />
+					</Button>
+				</Panel>
+				<Panel id="MovementTop" class="MovementTop"> <!-- Карта и плашка -->
+					<Panel id="MovementMap" class="MoveMap" /> <!-- Здесь ходит герой -->
+					<Panel id="MovementCaption" class="MovementCaption"> <!-- Данные на этот момент -->
+						<Panel class="ReplayInfo"> <!-- Replay: сколько было на этот момент -->
+							<Label id="ReplayWhen" class="MoveWhen" text="At 0:00" />
+							<Panel class="MoveStats">
+								<Panel class="MoveStat">
+									<Label id="ReplayLhDn" class="MoveNumber" text="0 / 0" />
+									<Label class="MoveStatCaption" text="LH / DN" />
+								</Panel>
+								<Panel class="MoveStat">
+									<Label id="ReplayNetworth" class="MoveNumber MoveGold" text="0" />
+									<Label class="MoveStatCaption" text="Net Worth" />
+								</Panel>
+							</Panel>
+						</Panel>
+						<Panel class="PathInfo"> <!-- Path: сколько сделал за отрезок -->
+							<Label id="PathWhen" class="MoveWhen" text="From 5:00 to 10:00" />
+							<Panel class="MoveStats">
+								<Panel class="MoveStat">
+									<Label id="PathLhDn" class="MoveNumber" text="0 / 0" />
+									<Label class="MoveStatCaption" text="LH / DN" />
+								</Panel>
+								<Panel class="MoveStat">
+									<Label id="PathEarned" class="MoveNumber MoveGold" text="+0" />
+									<Label class="MoveStatCaption" text="Earned" />
+								</Panel>
+							</Panel>
+						</Panel>
+					</Panel>
+				</Panel>
+				<Panel id="HeatInfo" class="HeatInfo">
+					<Panel id="HeatMap" class="HeatMap" /> <!-- Большая карта, видна только в режиме Heatmap -->
+				</Panel>
+				<Panel id="Time" class="Time"> <!-- Перемотка -->
+					<Panel id="TimeLine" class="TimeLine">
+						<Panel class="TimeRail" hittest="false" /> <!-- Тонкая дорожка -->
+						<Panel id="TimeRange" class="TimeRange" hittest="false" /> <!-- Path: выбранный отрезок -->
+						<Button id="TimeFrom" class="TimeFrom"> <!-- Path: начало -->
+							<Label id="TimeFromText" class="TimeSliderText" text="5:00" />
+						</Button>
+						<Button id="TimeTo" class="TimeTo"> <!-- Path: конец -->
+							<Label id="TimeToText" class="TimeSliderText" text="10:00" />
+						</Button>
+						<Button id="TimeSlider" class="TimeSlider"> <!-- Replay: ползунок -->
+							<Label id="TimeSliderText" class="TimeSliderText" text="0:00" />
+						</Button>
+					</Panel>
+					<Panel class="TimeLabels"> <!-- Те же минуты, что под волнами -->
+						<Label class="TimeLabel TimeFirst" text="0:00" />
+						<Label class="TimeLabel" text="5:00" />
+						<Label class="TimeLabel" text="10:00" />
+						<Label class="TimeLabel" text="15:00" />
+						<Label class="TimeLabel" text="20:00" />
+						<Label class="TimeLabel TimeLast" text="25:00" />
+					</Panel>
+					<Button id="Play" class="Play"> <!-- Пуск и пауза -->
+						<Panel id="PlayIcon" class="PlayIcon" hittest="false" />
+					</Button>
 				</Panel>
 			</Panel>
 		</Panel>

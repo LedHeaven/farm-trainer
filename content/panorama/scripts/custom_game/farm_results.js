@@ -5,6 +5,18 @@ let checkpoints = [];
 let networthPerGame = [];
 let waveBars = [];
 let waveHeights = [];
+let moments = [];
+let replayHero = null;
+
+let pathHero = null;
+let currentSecond = 0;   // какая секунда сейчас показана
+let isPlaying = false;   // идёт ли повтор
+let isDragging = false;  // тянем ли ползунок
+
+let startSecond = 0;
+let endSecond = 60;
+let isDraggingStart = false;
+let isDraggingEnd = false;
 
 let rowWidth = 0;
 let rowHeight = 66;
@@ -13,11 +25,15 @@ let graphWidth = 1500;
 let graphHeight = 500;
 
 let mapSize = 430;
+let heatMapSize = 540;
 let mapEdge = 8375;
 
 let graphCanvas = $.CreatePanel( "UICanvas", $( "#NetworthGraph" ), "GraphCanvas" );
 graphCanvas.style.width = graphWidth + "px";
 graphCanvas.style.height = graphHeight + "px";
+
+let pathCanvas = $.CreatePanel( "UICanvas", $( "#MovementMap" ), "PathCanvas" );
+pathCanvas.AddClass( "PathCanvas" );
 
 let wavesSummary = "";
 let networthSummary = "";
@@ -39,6 +55,14 @@ function MapX( x ){
 
 function MapY( y ){
     return mapSize - (y + mapEdge) / (mapEdge * 2) * mapSize;
+}
+
+function HeatMapX( x ){
+    return (x + mapEdge) / (mapEdge * 2) * heatMapSize;
+}
+
+function HeatMapY( y ){
+    return heatMapSize - (y + mapEdge) / (mapEdge * 2) * heatMapSize;
 }
 
 function HidePanel () { //Функция, которая прячет
@@ -64,7 +88,7 @@ function NetWorthATM( networth ){
     networthLabel.text = "Net Worth: " + networth.networth;
     networthPerGame.push(networth.networth);
 
-    //$.Msg( "Networth received! networth: ", networth.networth );
+    moments.push(networth);
 }
 
 let endScreenPanel = $( "#EndScreen");
@@ -109,6 +133,24 @@ function DrawGraph() {
 
     graphCanvas.DrawSoftLinePointsJS( points.length / 2, points, 3.5, 1, "#665900" );
     graphCanvas.DrawSoftLinePointsJS( points.length / 2, points, 2, 1, "#ffdf00" );
+}
+
+function DrawPath( startSecond, endSecond ) {
+    let lastSecond = endSecond;
+    let points = [];
+    let x;
+    let y;
+
+    for ( let i = startSecond; i <= lastSecond; i++ ) {
+        x = MapX( moments[i].x );
+        y = MapY( moments[i].y );
+        points.push( x, y );
+    }
+    pathCanvas.ClearJS( "rgba(0,0,0,0)" );
+    
+    pathCanvas.DrawSoftLinePointsJS( points.length / 2, points, 3.5, 1, "#00243f" );
+    pathCanvas.DrawSoftLinePointsJS( points.length / 2, points, 2, 1, "#0061ab" );
+    pathHero.style.position = ( MapX( moments[endSecond].x ) - 16 ) + "px " + ( MapY( moments[endSecond].y ) - 16 ) + "px 0px"; // двигаем героя
 }
 
 function WavesCursor(){
@@ -205,18 +247,250 @@ function NtCursor() {
 function ShowWaves() {
     $( "#WavesTab" ).visible = true;
     $( "#NetworthTab" ).visible = false;
+    $( "#MovementTab" ).visible = false;
     $( "#WavesTabButton" ).AddClass( "TabButtonActive" );
     $( "#NetworthTabButton" ).RemoveClass( "TabButtonActive" );
+    $( "#MovementTabButton" ).RemoveClass( "TabButtonActive" );
     $( "#EndScreenSummary" ).text = "Lane creeps: " + wavesSummary.lanesFarmed + "/" + wavesSummary.lanesPlan;
 }
 
 function ShowNetWorth() {
     $( "#NetworthTab" ).visible = true;
     $( "#WavesTab" ).visible = false;
+    $( "#MovementTab" ).visible = false;
     $( "#NetworthTabButton" ).AddClass( "TabButtonActive" );
     $( "#WavesTabButton" ).RemoveClass( "TabButtonActive" );
+    $( "#MovementTabButton" ).RemoveClass( "TabButtonActive" );
     $( "#EndScreenSummary" ).text = "Total Networth: " + networthSummary.networth;
     $.Schedule( 0.1, DrawGraph );
+}
+
+function ShowMovement() {
+    $( "#MovementTab" ).visible = true;
+    $( "#NetworthTab" ).visible = false;
+    $( "#WavesTab" ).visible = false;
+    $( "#MovementTabButton" ).AddClass( "TabButtonActive" );
+    $( "#NetworthTabButton" ).RemoveClass( "TabButtonActive" );
+    $( "#WavesTabButton" ).RemoveClass( "TabButtonActive" );
+    $( "#EndScreenSummary" ).text = "";
+    ShowReplay();
+}
+
+function ShowReplay(){
+    $( "#MovementTab" ).RemoveClass( "ModeHeat" );
+    $( "#MovementTab" ).RemoveClass( "ModePath" );
+    $( "#MovementTab" ).AddClass( "ModeReplay" );
+}
+
+function ShowMoment( second ){
+    $( "#TimeSliderText" ).text = FormatTime(second);
+    $( "#ReplayWhen" ).text = "At " + FormatTime(second);
+    $( "#ReplayLhDn" ).text = moments[second].lastHits + " / " + moments[second].denies;
+    $( "#ReplayNetworth" ).text = moments[second].networth;
+    replayHero.style.position = ( MapX( moments[second].x ) - 16 ) + "px " + ( MapY( moments[second].y ) - 16 ) + "px 0px"; // двигаем героя
+    $( "#TimeSlider" ).style.position = ( second - 30 ) + "px 0px 0px"; // двигаем ползунок: 1 секунда = 1px, 30 это половина его ширины
+}
+
+function PlayStep() {
+    if ( !isPlaying ) {
+        return;                       // нажали паузу, больше не повторяем
+    }
+    if ( currentSecond >= moments.length - 1 ) {
+        isPlaying = false;            // дошли до конца
+        $( "#PlayIcon" ).RemoveClass( "Playing" );
+        currentSecond = 0;
+        return;
+    }
+    currentSecond = currentSecond + 1;
+    ShowMoment( currentSecond );
+    $.Schedule( 0.05, PlayStep );     // следующий шаг через 0.05 секунды
+}
+
+function TogglePlay() {
+    if (isPlaying === true){
+        isPlaying = false;
+        $( "#PlayIcon" ).RemoveClass( "Playing" );
+    }
+    else{
+        isPlaying = true;
+        $( "#PlayIcon" ).AddClass( "Playing" );
+        PlayStep();
+    }
+}
+
+function DragSlider() {
+    let line = $( "#TimeLine" );
+    let mouse = GameUI.GetCursorPosition();
+    let corner = line.GetPositionWithinWindow();
+    let x = ( mouse[0] - corner.x ) / line.actualuiscale_x;
+    let y = ( mouse[1] - corner.y ) / line.actualuiscale_x;
+
+    let onLine = x >= 0 && x <= 1500 && y >= 0 && y <= 36;
+    let canDrag = $( "#MovementTab" ).visible && $( "#MovementTab" ).BHasClass( "ModeReplay" ) && replayHero !== null;
+
+    if ( !GameUI.IsMouseDown( 0 ) ) {
+        isDragging = false;               // кнопку отпустили
+    } else if ( onLine && canDrag ) {
+        isDragging = true;                // нажали на дорожке
+    }
+
+    if ( isDragging ) {
+        currentSecond = Math.round( x );
+        if (x < 0){
+        currentSecond = 0;
+        ShowMoment( currentSecond );
+        }
+        if (x > moments.length - 1){
+            currentSecond = moments.length - 1;
+            ShowMoment( currentSecond );
+        }
+        ShowMoment( currentSecond );
+    }
+    $.Schedule( 0.01, DragSlider );
+}
+
+function StartDragSlider() {
+    let line = $( "#TimeLine" );
+    let mouse = GameUI.GetCursorPosition();
+    let corner = line.GetPositionWithinWindow();
+    let x = ( mouse[0] - corner.x ) / line.actualuiscale_x;
+    let y = ( mouse[1] - corner.y ) / line.actualuiscale_x;
+
+    let onLine = x >= 0 && x <= startSecond + 30 && y >= 0 && y <= 36 && !isDraggingEnd;
+    let canDrag = $( "#MovementTab" ).visible && $( "#MovementTab" ).BHasClass( "ModePath" ) && pathHero !== null;
+
+    if ( !GameUI.IsMouseDown( 0 ) ) {
+        isDraggingStart = false;               // кнопку отпустили
+    } else if ( onLine && canDrag ) {
+        isDraggingStart = true;                // нажали на дорожке
+    }
+
+    if ( isDraggingStart ) {
+        startSecond = Math.round( x );
+        if (x < 0){
+        startSecond = 0;
+        DrawPath( startSecond, endSecond );
+        }
+        if (x > endSecond - 60){
+            startSecond = endSecond - 60;
+            DrawPath( startSecond, endSecond );
+        }
+        ShowRange();
+    }
+    $( "#TimeFrom" ).style.position = ( startSecond - 30 ) + "px 0px 0px";
+    $.Schedule( 0.01, StartDragSlider );
+}
+
+function EndDragSlider() {
+    let line = $( "#TimeLine" );
+    let mouse = GameUI.GetCursorPosition();
+    let corner = line.GetPositionWithinWindow();
+    let x = ( mouse[0] - corner.x ) / line.actualuiscale_x;
+    let y = ( mouse[1] - corner.y ) / line.actualuiscale_x;
+
+    let onLine = x >= endSecond - 30 && x <= moments.length - 1 && y >= 0 && y <= 36 && !isDraggingStart;
+    let canDrag = $( "#MovementTab" ).visible && $( "#MovementTab" ).BHasClass( "ModePath" ) && pathHero !== null;
+
+    if ( !GameUI.IsMouseDown( 0 ) ) {
+        isDraggingEnd = false;               // кнопку отпустили
+    } else if ( onLine && canDrag ) {
+        isDraggingEnd = true;                // нажали на дорожке
+    }
+
+    if ( isDraggingEnd ) {
+        endSecond = Math.round( x );
+        if (x < startSecond + 60){
+        endSecond = startSecond + 60;
+        DrawPath( startSecond, endSecond );
+        }
+        if (x > moments.length - 1){
+            endSecond = moments.length - 1;
+            DrawPath( startSecond, endSecond );
+        }
+        ShowRange();
+    }
+    $( "#TimeTo" ).style.position = ( endSecond - 30 ) + "px 0px 0px";
+    $.Schedule( 0.01, EndDragSlider );
+}
+
+function ShowRange() {
+    DrawPath( startSecond, endSecond );
+    $( "#TimeRange" ).style.position = startSecond + "px 14px 0px";
+    $( "#TimeRange" ).style.width = ( endSecond - startSecond ) + "px";
+    $( "#TimeFromText" ).text = FormatTime( startSecond );
+    $( "#TimeToText" ).text = FormatTime( endSecond );
+    $( "#PathWhen" ).text = "From " + FormatTime( startSecond ) + " to " + FormatTime( endSecond );
+    $( "#PathLhDn" ).text = ( moments[endSecond].lastHits - moments[startSecond].lastHits ) + " / " + ( moments[endSecond].denies - moments[startSecond].denies );
+    $( "#PathEarned" ).text = "+" + ( moments[endSecond].networth - moments[startSecond].networth );
+}
+
+function ShowPath() {
+    $( "#MovementTab" ).RemoveClass( "ModeHeat" );
+    $( "#MovementTab" ).RemoveClass( "ModeReplay" );
+    $( "#MovementTab" ).AddClass( "ModePath" );
+    $.Schedule( 0.1, ShowRange );
+}
+
+function ShowHeat(){
+    $( "#MovementTab" ).RemoveClass( "ModePath" );
+    $( "#MovementTab" ).RemoveClass( "ModeReplay" );
+    $( "#MovementTab" ).AddClass( "ModeHeat" );
+    DrawHeat();
+}
+
+function DrawHeat() {
+    let heatMap = $( "#HeatMap" );
+    if ( heatMap.GetChildCount() > 0 ) {
+        return;
+    }
+
+    let hexes = [];
+    let hottest = 0;
+
+    let points = [];
+    for ( let moment of moments ) {
+        points.push( { x: HeatMapX( moment.x ), y: HeatMapY( moment.y ) } );
+    }
+
+    // 1. считаем тепло каждой соты
+    for ( let row = 0; row < 40; row++ ) {
+        for ( let column = -1; column < 34; column++ ) {
+            let x = column * 16 + 8;
+            let y = row * 14 - 5;
+            if ( row % 2 === 1 ) {
+                x = x + 8;
+            }
+
+            let heat = 0;
+            for ( let point of points ) {
+                if ( Math.abs( point.x - x ) > 30 || Math.abs( point.y - y ) > 30 ) {
+                    continue;
+                }
+                let distance = Math.hypot( point.x - x, point.y - y );
+                if ( distance < 30 ) {
+                    heat = heat + 1 - distance / 30;
+                }
+            }
+            if ( heat > hottest ) {
+                hottest = heat;
+            }
+            hexes.push( { x: x, y: y, heat: heat } );
+        }
+    }
+
+    // 2. рисуем, цвет зависит от самой горячей
+    for ( let one of hexes ) {
+        let share = Math.sqrt( one.heat / hottest );
+        if ( share < 0.1 ) {
+            continue;
+        }
+        let level = Math.min( 8, Math.floor( share * 8 ) + 1 );
+
+        let hex = $.CreatePanel( "Panel", heatMap, "" );
+        hex.AddClass( "HeatHex" );
+        hex.AddClass( "Heat" + level );
+        hex.style.position = ( one.x - 8 ) + "px " + ( one.y - 9 ) + "px 0px";
+    }
 }
 
 ShowWaves();
@@ -386,15 +660,48 @@ function FarmedLanes( data ) {
     $( "#LhDenies3rd" ).text = " LH " + checkpoints[2].lastHits + " / DH " + checkpoints[2].denies;
     $( "#NtCaption3rd" ).text = FormatTime( checkpoints[2].minute * 60 );
 
+    let heroName = Players.GetPlayerSelectedHero( Players.GetLocalPlayer() );
+    replayHero = $.CreatePanel( "DOTAHeroImage", $( "#MovementMap" ), "", { heroname: heroName, heroimagestyle: "icon" } );
+    replayHero.AddClass( "MapHero" );
+
+    pathHero = $.CreatePanel( "DOTAHeroImage", $( "#MovementMap" ), "", { heroname: heroName, heroimagestyle: "icon" } );
+    pathHero.AddClass( "MapHero" );
+    replayHero.AddClass( "ReplayHero" );
+    pathHero.AddClass( "PathHero" );
+
+    // портрет и имя героя над Game Over
+    let portrait = $.CreatePanel( "DOTAHeroImage", $( "#HeroPortrait" ), "", { heroname: heroName, heroimagestyle: "landscape" } );
+    portrait.AddClass( "HeroPortraitImage" );
+    $( "#HeroName" ).text = $.Localize( "#" + heroName );
+
+    endSecond = moments.length - 1;
+    ShowMoment( 0 );
+
 }
 
 let netWorthButton = $( "#NetworthTabButton" );
 let wavesButton = $( "#WavesTabButton" );
+let movementButton = $( "#MovementTabButton" );
+let replayButton = $( "#ModeReplayButton" );
+let pathButton = $( "#ModePathButton" );
+let heatButton = $( "#ModeHeatButton" );
+let playButton = $( "#Play" );
 netWorthButton.SetPanelEvent( "onactivate", ShowNetWorth);
 wavesButton.SetPanelEvent( "onactivate", ShowWaves);
+movementButton.SetPanelEvent( "onactivate", ShowMovement);
+replayButton.SetPanelEvent( "onactivate", ShowReplay);
+pathButton.SetPanelEvent( "onactivate", ShowPath);
+heatButton.SetPanelEvent( "onactivate", ShowHeat);
+playButton.SetPanelEvent( "onactivate", TogglePlay);
+$( "#ExitButton" ).SetPanelEvent( "onactivate", function() {
+    Game.LeaveCurrentGame(); // выйти из игры в меню доты
+} );
 
 $.Schedule( 0.1, WavesCursor );
 $.Schedule( 0.1, NtCursor );
+$.Schedule( 0.1, DragSlider );
+$.Schedule( 0.1, StartDragSlider );
+$.Schedule( 0.1, EndDragSlider );
 
 GameEvents.Subscribe( "farm_checkpoint", OnCheckpoint ); //Когда придёт farm_checkpoint вызови OnCheckpoint
 GameEvents.Subscribe( "networth", NetWorthATM); //Так же с networth
