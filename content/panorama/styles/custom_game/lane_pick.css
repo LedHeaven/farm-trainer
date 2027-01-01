@@ -1,0 +1,49 @@
+.LaneRoot { /*На весь экран*/
+	width: 100%;
+	height: 100%;
+}
+
+.LaneBox { /*Плашка снизу, между миникартой и Dota Plus*/
+	horizontal-align: left;
+	vertical-align: bottom;
+	margin-left: 454px;
+	margin-bottom: 64px;
+	padding: 12px 10px;
+	background-color: #12161aee;
+	border-radius: 6px;
+	flow-children: down;
+}
+
+.LaneTitle {
+	horizontal-align: center;
+	font-size: 18px;
+	color: #9aa4ad;
+	margin-bottom: 8px;
+}
+
+.LaneButtons {
+	flow-children: right;
+}
+
+.LaneButton {
+	width: 104px;
+	height: 44px;
+	margin: 0px 6px;
+	background-color: #20262c;
+	border-bottom: 3px solid #20262c;
+}
+
+.LaneButton:hover {
+	background-color: #2e363e;
+}
+
+.LaneButtonActive { /*Выбранная линия, класс добавляет JS*/
+	border-bottom: 3px solid #4caf50;
+}
+
+.LaneButtonText {
+	horizontal-align: center;
+	vertical-align: center;
+	font-size: 20px;
+	color: white;
+}

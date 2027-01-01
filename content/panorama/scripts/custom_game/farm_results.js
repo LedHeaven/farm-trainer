@@ -77,7 +77,6 @@ function OnCheckpoint( data ) { //Просто функция
 
     $.Schedule( 5 , HidePanel ); //Через 5 секунд прячем.
 
-    $.Msg( "Checkpoint received! minute: ", data.minute, " networth: ", data.networth ); //Как print, выписать в консоль. data.minute достать нужное поле.
 
     checkpoints.push(data);
 }
@@ -500,7 +499,6 @@ function FarmedLanes( data ) {
     endScreenPanel.visible = true;
     wavesSummary = data;
     networthSummary = checkpoints[checkpoints.length - 1];
-    $.Msg("Results received! Plan: ", data.lanesPlan, " Farmed: ", data.lanesFarmed, " Missed: ", data.lanesMissed);
     let grid = $( "#WavesGrid" ); // Здесь хранятся клетки
     ShowWaves();
     let selectedCell = null;
@@ -645,19 +643,18 @@ function FarmedLanes( data ) {
         else{
             cell.AddClass( "WaveRed" );
         }
-        $.Msg("Wave: ", number, " Plan: ", wave.plan, " Farmed: ", wave.farmed, " Missed: ", wave.missed );
     }
 
     $( "#NtInfo1st" ).text = checkpoints[0].networth;
-    $( "#LhDenies1st" ).text = " LH " + checkpoints[0].lastHits + " / DH " + checkpoints[0].denies;
+    $( "#LhDenies1st" ).text = " LH " + checkpoints[0].lastHits + " / DN " + checkpoints[0].denies;
     $( "#NtCaption1st" ).text = FormatTime( checkpoints[0].minute * 60 );
 
     $( "#NtInfo2nd" ).text = checkpoints[1].networth;
-    $( "#LhDenies2nd" ).text = " LH " + checkpoints[1].lastHits + " / DH " + checkpoints[1].denies;
+    $( "#LhDenies2nd" ).text = " LH " + checkpoints[1].lastHits + " / DN " + checkpoints[1].denies;
     $( "#NtCaption2nd" ).text = FormatTime( checkpoints[1].minute * 60 );
     
     $( "#NtInfo3rd" ).text = checkpoints[2].networth;
-    $( "#LhDenies3rd" ).text = " LH " + checkpoints[2].lastHits + " / DH " + checkpoints[2].denies;
+    $( "#LhDenies3rd" ).text = " LH " + checkpoints[2].lastHits + " / DN " + checkpoints[2].denies;
     $( "#NtCaption3rd" ).text = FormatTime( checkpoints[2].minute * 60 );
 
     let heroName = Players.GetPlayerSelectedHero( Players.GetLocalPlayer() );

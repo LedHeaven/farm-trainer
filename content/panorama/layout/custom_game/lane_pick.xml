@@ -1,0 +1,24 @@
+<root>
+	<styles>
+		<include src="file://{resources}/styles/custom_game/lane_pick.css" />
+	</styles>
+	<scripts>
+		<include src="file://{resources}/scripts/custom_game/lane_pick.js" />
+	</scripts>
+	<Panel class="LaneRoot" hittest="false"> <!-- На весь экран, клики пропускает -->
+		<Panel class="LaneBox"> <!-- Плашка с выбором линии -->
+			<Label class="LaneTitle" text="Your lane" />
+			<Panel class="LaneButtons">
+				<Button id="Lane_carry" class="LaneButton" onactivate="PickLane('carry')">
+					<Label class="LaneButtonText" text="Safe" />
+				</Button>
+				<Button id="Lane_mid" class="LaneButton" onactivate="PickLane('mid')">
+					<Label class="LaneButtonText" text="Mid" />
+				</Button>
+				<Button id="Lane_off" class="LaneButton" onactivate="PickLane('off')">
+					<Label class="LaneButtonText" text="Off" />
+				</Button>
+			</Panel>
+		</Panel>
+	</Panel>
+</root>
